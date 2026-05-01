@@ -1,0 +1,10 @@
+Edit index.html only.
+
+Replace:
+- classWorkerURL: '/ffmpeg-worker.js'
+
+With a real same-origin absolute URL, for example:
+- classWorkerURL: new URL('/ffmpeg-worker.js', window.location.href).href
+
+Do not change anything else.
+After editing, print one short sentence.

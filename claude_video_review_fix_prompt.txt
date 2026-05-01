@@ -1,0 +1,31 @@
+Fix the reviewed issues in the current project. Do the implementation yourself.
+
+Required fixes only:
+
+1. FFmpeg command must include an actual output filename.
+Current bug:
+- The code later reads `compressed.mp4`, but the FFmpeg args do not write that file.
+- Fix the command so compression really produces the expected MP4 output file.
+
+2. Fix the local-run guidance for SharedArrayBuffer / COOP / COEP.
+Current bug:
+- The UI / docs tell users to run `python3 -m http.server`, but that server does not provide the headers required by the current FFmpeg.wasm setup.
+- Update the UI and README so the instructions match reality.
+- If needed, choose a minimal realistic local-web approach and describe it clearly.
+
+3. Repair the HEIC fallback decoder path.
+Current bug:
+- `HeifDecoder` was misspelled as `HeixDecoder`.
+- `w` / `h` are used without proper declarations.
+- Fix this without breaking the already-working HEIC conversion flow.
+
+4. Update README so it matches the actual tool.
+Current bug:
+- README still mostly describes only HEIC conversion.
+- It must explain the video-compression feature, dependencies, environment requirements, and actual run instructions.
+
+Rules:
+- Do not redesign unrelated parts.
+- Do not add unrelated features.
+- Prefer targeted fixes.
+- After fixing, verify the current code path logically and print a short summary of what you changed and any remaining limitations.

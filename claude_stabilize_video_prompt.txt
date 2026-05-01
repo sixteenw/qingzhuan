@@ -1,0 +1,18 @@
+Stop the loop and only do a stabilization pass on the current project state.
+
+Rules:
+1. Do not redesign the feature.
+2. Do not add new features.
+3. Do not rewrite the whole file.
+4. Only fix syntax errors, runtime errors, malformed characters, undefined variables, and obviously broken code paths in the current video-compression implementation.
+5. Keep the existing HEIC-to-JPG feature working.
+6. Work only in the existing files, mainly index.html and README.md if needed.
+
+Your exact task:
+1. Make index.html load without obvious JavaScript syntax/runtime errors.
+2. Fix the current video-compression code so the page is internally consistent.
+3. Remove accidental malformed characters and typo-induced bugs.
+4. After the stabilization pass, print a short summary of bugs fixed and remaining limitations.
+
+Important:
+Do not loop on repeated file reads. Read only what you need, then patch the file and finish.

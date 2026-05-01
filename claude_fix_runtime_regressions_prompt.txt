@@ -1,0 +1,20 @@
+Fix only these two newly found runtime regressions in the current project. Do the implementation yourself in local files.
+
+Required fixes only:
+
+1. FFmpeg core URL bug
+- In `index.html`, the current `@ffmpeg/core` URL points to a resource path that does not exist.
+- The current configured `ffmpeg.core.js` URL returns 404.
+- Update the FFmpeg load path to a real working resource layout for the package version you choose.
+- Keep the current browser-based compression approach; do not redesign the feature.
+
+2. HEIC fallback method-binding bug
+- In `decodeWithLibheif`, the width/height methods are currently detached from the image object and then called.
+- That can lose `this` binding and break the fallback path.
+- Fix the fallback path so width/height are obtained safely without regressing the existing HEIC flow.
+
+Rules:
+- Do not change unrelated UI copy unless required by these two fixes.
+- Do not add new features.
+- Keep edits targeted.
+- After editing, briefly verify the two affected code paths logically and report any remaining limitations.

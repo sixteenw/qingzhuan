@@ -1,0 +1,23 @@
+Fix the current video-compression startup failure in the local project.
+
+Current observed browser error:
+- `Failed to construct 'Worker': Script at 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/worker.js' cannot be accessed from origin 'http://127.0.0.1:8000'.`
+
+Root cause:
+- The page imports `FFmpeg` from `@ffmpeg/ffmpeg`, and that class tries to create its module worker from the package's CDN URL.
+- Browsers do not allow that cross-origin worker construction in this setup.
+
+Required fix:
+- Keep the browser-based FFmpeg approach.
+- Make the FFmpeg class worker load from the same origin as the page.
+- You may add small local helper files if needed.
+- Keep changes targeted and avoid redesigning unrelated parts.
+
+Hints:
+- `FFmpeg.load()` supports `classWorkerURL`.
+- The package worker has relative imports, so make sure your same-origin worker setup is actually self-consistent.
+- Reuse the existing local server setup.
+
+After editing:
+- Briefly verify the startup path logically.
+- Summarize what files changed and any remaining limitations.

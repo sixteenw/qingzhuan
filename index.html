@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线工具集 - HEIC 转 JPG / 视频压缩</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.container { max-width: 680px; width: 100%; }
+
+h1 {
+  text-align: center;
+  font-size: 28px;
+  color: #1a1a2e;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+
+/* Tabs */
+.tabs { display: flex; gap: 0; margin-bottom: 28px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.tab-btn { flex: 1; padding: 14px; border: none; background: #fff; color: #6b7280; font-size: 15px; cursor: pointer; transition: all .2s; font-weight: 600; }
+.tab-btn.active { background: #4a6cf7; color: #fff; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed #c0c4cc;
+  border-radius: 16px;
+  padding: 48px 20px;
+  text-align: center;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: #4a6cf7;
+  background: #f0f3ff;
+}
+.drop-zone-icon { font-size: 48px; margin-bottom: 12px; }
+.drop-zone-text { color: #4a6cf7; font-size: 18px; margin-bottom: 6px; }
+.drop-zone-hint { color: #9ca3af; font-size: 13px; }
+
+#file-input { display: none; }
+.video-file-input { display: none; }
+
+/* File info */
+.file-info { margin-top: 20px; background: #fff; border-radius: 12px; padding: 16px 20px; }
+
+.file-name-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.file-name { font-weight: 600; color: #374151; word-break: break-all; }
+.file-size { color: #9ca3af; font-size: 13px; white-space: nowrap; }
+
+.btn-remove {
+  background: none; border: none; color: #ef4444; cursor: pointer;
+  font-size: 20px; padding: 0 4px; line-height: 1;
+}
+
+/* Preview */
+.preview-area { margin-top: 20px; display: none; }
+.preview-area.show { display: block; }
+
+.preview-note {
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5;
+}
+
+/* Quality selector (video) */
+.quality-section { margin-top: 20px; background: #fff; border-radius: 12px; padding: 16px 20px; }
+.quality-title { font-weight: 600; color: #374151; margin-bottom: 12px; font-size: 14px; }
+
+.quality-presets { display: flex; gap: 8px; margin-bottom: 14px; }
+.quality-preset-btn {
+  flex: 1; padding: 10px 8px; border-radius: 8px; border: 2px solid #e5e7eb;
+  background: #fff; cursor: pointer; text-align: center; transition: all .15s;
+}
+.quality-preset-btn.active { border-color: #4a6cf7; background: #f0f3ff; }
+.quality-preset-btn:hover { border-color: #a5b4fc; }
+.preset-label { font-weight: 600; color: #374151; font-size: 13px; display: block; }
+.preset-desc { color: #9ca3af; font-size: 11px; display: block; margin-top: 2px; }
+
+.quality-slider { padding: 0 4px; }
+.quality-slider input[type=range] { width: 100%; accent-color: #4a6cf7; }
+.slider-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.slider-val { color: #4a6cf7; font-weight: 700; font-size: 15px; min-width: 48px; text-align: center; }
+.slider-labels { display: flex; justify-content: space-between; color: #9ca3af; font-size: 11px; margin-top: 2px; }
+
+/* Convert / Compress button */
+.btn-convert {
+  display: block; width: 100%; margin-top: 24px;
+  padding: 16px; border: none; border-radius: 12px;
+  background: #4a6cf7; color: #fff; font-size: 18px;
+  cursor: pointer; transition: background .2s, opacity .2s;
+}
+.btn-convert:hover { background: #3b5de7; }
+.btn-convert:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Loading */
+.loading-text { display: none; text-align: center; padding-top: 24px; color: #6b7280; }
+.loading-text.show { display: block; }
+
+/* Progress */
+.progress-bar-wrap { margin-top: 16px; display: none; }
+.progress-bar-wrap.show { display: block; }
+.progress-bg { background: #e5e7eb; border-radius: 99px; height: 8px; overflow: hidden; }
+.progress-fill { background: #4a6cf7; height: 100%; width: 0%; border-radius: 99px; transition: width .3s; }
+.progress-label { text-align: center; color: #6b7280; font-size: 13px; margin-top: 6px; }
+
+/* Result */
+.result-area { margin-top: 24px; display: none; }
+.result-area.show { display: block; }
+
+.result-card {
+  background: #fff; border-radius: 12px; padding: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+}
+
+.result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.result-title { font-weight: 700; color: #374151; }
+.result-badge { background: #dcfce7; color: #16a34a; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
+
+.result-img { max-width: 100%; border-radius: 8px; display: block; margin: 0 auto 16px; }
+
+.btn-download {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+  background: #16a34a; color: #fff; font-size: 16px; cursor: pointer;
+  transition: background .2s; text-decoration: none; text-align: center;
+}
+.btn-download:hover { background: #15803d; }
+
+/* Size comparison */
+.size-comparison { margin-top: 12px; padding: 10px 14px; background: #f8fafc; border-radius: 8px; font-size: 13px; color: #475569; }
+
+/* Error */
+.error-msg { display: none; margin-top: 16px; background: #fef2f2; color: #dc2626; padding: 14px 20px; border-radius: 10px; font-size: 14px; text-align: center; }
+.error-msg.show { display: block; }
+
+/* Server notice */
+.server-notice { display: none; margin-top: 16px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; padding: 14px 20px; border-radius: 10px; font-size: 13px; text-align: center; line-height: 1.6; }
+.server-notice.show { display: block; }
+
+/* Multiple files */
+.file-list { margin-top: 12px; max-height: 300px; overflow-y: auto; }
+.file-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; }
+.file-item-num { color: #9ca3af; min-width: 24px; }
+.file-item-name { color: #374151; word-break: break-all; flex: 1; }
+
+/* Batch results */
+.batch-results { margin-top: 20px; display: grid; gap: 16px; }
+.batch-item { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.batch-item-name { font-weight: 600; color: #374151; margin-bottom: 8px; font-size: 14px; word-break: break-all; }
+.batch-item img { max-width: 100%; border-radius: 8px; margin-bottom: 8px; }
+.btn-download-sm { padding: 10px 20px; border-radius: 8px; background: #4a6cf7; color: #fff; border: none; font-size: 14px; cursor: pointer; }
+.btn-download-sm:hover { background: #3b5de7; }
+
+.btn-zip-download {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+  background: #16a34a; color: #fff; font-size: 16px; cursor: pointer; margin-bottom: 20px;
+  transition: background .2s;
+}
+.btn-zip-download:hover { background: #15803d; }
+
+/* Footer */
+.footer { text-align: center; margin-top: 32px; color: #9ca3af; font-size: 12px; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  body { padding: 20px 12px; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>&#x1f6e0;&#xfe0f; 在线工具集</h1>
+  <p class="subtitle">本地处理，数据不上传服务器</p>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="heic">&#x1f4f7; HEIC 转 JPG</button>
+    <button class="tab-btn" data-tab="video">&#x1f3ac; 视频压缩</button>
+  </div>
+
+  <!-- ===== HEIC Panel ===== -->
+  <div class="tab-panel active" id="panel-heic">
+
+    <!-- Drop Zone -->
+    <div class="drop-zone" id="heicDropZone">
+      <div class="drop-zone-icon">&#x1f4c2;</div>
+      <p class="drop-zone-text">点击选择或拖拽 HEIC 文件到这里</p>
+      <p class="drop-zone-hint">支持批量选择多个文件</p>
+    </div>
+    <input type="file" id="heicFileInput" accept=".heic,.HEIC,.heif,.HEIF" multiple>
+
+    <!-- Error -->
+    <div class="error-msg" id="heicError"></div>
+
+    <!-- File info -->
+    <div class="file-info" id="heicFileInfo" style="display:none;">
+      <p style="font-weight:600;color:#374151;margin-bottom:8px;">已选择的文件：</p>
+      <div class="file-list" id="heicFileList"></div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-area" id="heicPreviewArea">
+      <div class="preview-note">浏览器通常无法可靠预览原始 HEIC 文件。选择文件后可直接转换，转换完成后会显示 JPG 结果预览。</div>
+    </div>
+
+    <!-- Convert -->
+    <button class="btn-convert" id="heicBtnConvert">开始转换</button>
+
+    <!-- Loading -->
+    <div class="loading-text" id="heicLoading">&#x231b; 正在转换中，请稍候...</div>
+
+    <!-- Result (single) -->
+    <div class="result-area" id="heicResultArea">
+      <div class="result-card">
+        <div class="result-header">
+          <span class="result-title">&#x2705; 转换完成</span>
+          <span class="result-badge">JPG</span>
+        </div>
+        <img class="result-img" id="heicResultImg" alt="">
+        <a class="btn-download" id="heicBtnDownload">&#x2b07; 下载 JPG</a>
+      </div>
+    </div>
+
+    <!-- Bulk ZIP download (batch only) -->
+    <div id="heicZipArea" style="display:none;"></div>
+
+    <!-- Batch results -->
+    <div class="batch-results" id="heicBatchResults"></div>
+
+  </div>
+
+  <!-- ===== Video Panel ===== -->
+  <div class="tab-panel" id="panel-video">
+
+    <!-- Drop Zone -->
+    <div class="drop-zone" id="videoDropZone">
+      <div class="drop-zone-icon">&#x1f3ac;</div>
+      <p class="drop-zone-text">点击选择或拖拽视频文件到这里</p>
+      <p class="drop-zone-hint">支持 MOV / MP4 格式，建议文件不超过 500MB</p>
+    </div>
+    <input type="file" id="videoFileInput" class="video-file-input" accept=".mov,.MOV,.mp4,.MP4">
+
+    <!-- Error -->
+    <div class="error-msg" id="videoError"></div>
+
+    <!-- Server notice -->
+    <div class="server-notice" id="videoServerNotice">
+      &#x26a0;&#xfe0f; 视频压缩功能需要本地服务器环境（COOP/COEP 响应头支持 SharedArrayBuffer）。<br>
+      请在项目目录运行 <code style="background:#fee2e2;padding:2px 6px;border-radius:4px;">python3 serve.py</code> 后访问 <code style="background:#fee2e2;padding:2px 6px;border-radius:4px;">http://localhost:8000/index.html</code>
+    </div>
+
+    <!-- File info -->
+    <div class="file-info" id="videoFileInfo" style="display:none;">
+      <p style="font-weight:600;color:#374151;margin-bottom:8px;">已选择的文件：</p>
+      <div class="file-list" id="videoFileList"></div>
+    </div>
+
+    <!-- Quality -->
+    <div class="quality-section" id="videoQualitySection">
+      <p class="quality-title">&#x1f39a;&#xfe0f; 压缩质量</p>
+      <div class="quality-presets">
+        <button class="quality-preset-btn active" data-crf="18">
+          <span class="preset-label">&#x2b50; 高质量</span>
+          <span class="preset-desc">画质损失极小，推荐</span>
+        </button>
+        <button class="quality-preset-btn" data-crf="23">
+          <span class="preset-label">&#x1f530; 均衡</span>
+          <span class="preset-desc">体积和画质平衡</span>
+        </button>
+        <button class="quality-preset-btn" data-crf="28">
+          <span class="preset-label">&#x1f4e5; 更小体积</span>
+          <span class="preset-desc">适合分享和上传</span>
+        </button>
+      </div>
+      <div class="quality-slider">
+        <input type="range" id="crfSlider" min="15" max="32" value="18">
+        <div class="slider-row">
+          <span style="color:#9ca3af;font-size:12px;">更小文件</span>
+          <span class="slider-val" id="crfVal">18</span>
+          <span style="color:#9ca3af;font-size:12px;">更大文件</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compress -->
+    <button class="btn-convert" id="videoBtnCompress">&#x1f4e5; 开始压缩</button>
+
+    <!-- Loading -->
+    <div class="loading-text" id="videoLoading">&#x231b; 正在加载压缩引擎，请稍候...</div>
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap" id="videoProgress">
+      <div class="progress-bg"><div class="progress-fill" id="videoProgressFill"></div></div>
+      <p class="progress-label" id="videoProgressLabel">压缩中...</p>
+    </div>
+
+    <!-- Result -->
+    <div class="result-area" id="videoResultArea">
+      <div class="result-card">
+        <div class="result-header">
+          <span class="result-title">&#x2705; 压缩完成</span>
+          <span class="result-badge">MP4</span>
+        </div>
+        <a class="btn-download" id="videoBtnDownload">&#x2b07; 下载压缩后的 MP4</a>
+        <div class="size-comparison" id="videoSizeComparison"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <p class="footer">全部在浏览器本地完成，文件不会上传到任何服务器</p>
+</div>
+
+<!-- HEIC: heic2any + libheif + JSZip from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/libheif-js@1.19.8/libheif-wasm/libheif-bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+<!-- Video: FFmpeg.wasm from CDN (ES modules) -->
+<script type="importmap">
+{
+  "imports": {
+    "@ffmpeg/ffmpeg": "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js",
+    "@ffmpeg/util": "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"
+  }
+}
+</script>
+
+<!-- ======================== HEIC Section (IIFE, no module) ======================== -->
+<script>
+(function() {
+  const $ = (sel) => document.querySelector(sel);
+
+  // Elements
+  const dropZone = $('#heicDropZone');
+  const fileInput = $('#heicFileInput');
+  const fileInfoEl = $('#heicFileInfo');
+  const fileListEl = $('#heicFileList');
+  const previewArea = $('#heicPreviewArea');
+  const btnConvertEl = $('#heicBtnConvert');
+  const loadingTextEl = $('#heicLoading');
+  const resultAreaEl = $('#heicResultArea');
+  const resultImgEl = $('#heicResultImg');
+  const btnDownloadEl = $('#heicBtnDownload');
+  const errorMsgEl = $('#heicError');
+  const batchResultsEl = $('#heicBatchResults');
+  const zipAreaEl = $('#heicZipArea');
+
+  let selectedFiles = [];
+  let libheifModulePromise = null;
+
+  // --- Helpers ---
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function showEl(el) { el.style.display = ''; if (el.classList.contains('progress-bar-wrap')) return; }
+  function hideEl(el) { el.style.display = 'none'; }
+
+  // Tab-aware show/hide
+  function setShow(el) {
+    if (el.classList.contains('progress-bar-wrap')) el.style.display = 'block';
+    else if (el.id === 'heicFileInfo') el.style.display = 'block';
+    else el.classList.add('show');
+  }
+  function setHide(el) {
+    if (el.classList.contains('progress-bar-wrap')) el.style.display = 'none';
+    else if (el.id === 'heicFileInfo') el.style.display = 'none';
+    else el.classList.remove('show');
+  }
+
+  function showError(msg) { errorMsgEl.textContent = msg; setShow(errorMsgEl); }
+  function hideError() { setHide(errorMsgEl); errorMsgEl.textContent = ''; }
+
+  // --- libheif decoder (fallback) ---
+  async function getLibheifModule() {
+    if (!libheifModulePromise) {
+      if (typeof libheif !== 'function') throw new Error('libheif 解码器加载失败');
+      libheifModulePromise = libheif();
+    }
+    return libheifModulePromise;
+  }
+
+  async function decodeWithLibheif(file) {
+    const libheifModule = await getLibheifModule();
+    const buffer = new Uint8Array(await file.arrayBuffer());
+    const decoder = new libheifModule.HeifDecoder();
+
+    let images;
+    try { images = decoder.decode(buffer); } catch(e) {
+      throw new Error('HEIC 解码失败: ' + e.message);
+    }
+
+    if (!images || !images.length) throw new Error('无法解析该 HEIC 文件');
+
+    const image = images[0];
+    let canvasWidthPx, canvasHeightPx;
+
+    // Try alternate API names that some libheif versions use
+    canvasWidthPx = typeof image.getWidth === 'function' ? image.getWidth() :
+                    typeof image.get_width === 'function' ? image.get_width() : undefined;
+    canvasHeightPx = typeof image.getHeight === 'function' ? image.getHeight() :
+                     typeof image.get_height === 'function' ? image.get_height() : undefined;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasWidthPx;
+    canvas.height = canvasHeightPx;
+
+    const ctx = canvas.getContext('2d');
+    // Try alternate API names for createImageData too
+    const imageData = ctx.createImageData(canvasWidthPx, canvasHeightPx);
+
+    await new Promise((resolve, reject) => {
+      const displayFn = image.display || image.onDisplay;
+      if (!displayFn) { reject(new Error('HEIC 解码失败: API 不兼容')); return; }
+      displayFn.call(image, imageData, (displayData) => {
+        if (!displayData) { reject(new Error('HEIC 解码失败')); return; }
+        ctx.putImageData(displayData, 0, 0);
+        resolve();
+      });
+    });
+
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
+    });
+  }
+
+  // --- Convert HEIC → JPEG blob ---
+  async function convertHeicToJpegBlob(file) {
+    try {
+      const blob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+      return blob instanceof Blob ? blob : new Blob([blob], { type: 'image/jpeg' });
+    } catch (err) {
+      const message = String(err && err.message ? err.message : err);
+      if (!message.includes('ERR_LIBHEIF')) throw err;
+    }
+    return decodeWithLibheif(file);
+  }
+
+  // --- File selection ---
+  function handleFiles(files) {
+    hideError();
+    const arr = Array.from(files).filter(f => /\.(heic|HEIC|heif|HEIF)$/i.test(f.name));
+    if (arr.length === 0) { showError('未检测到 HEIC/HEIF 文件，请选择 .heic 格式的图片。'); return; }
+
+    selectedFiles = arr;
+    fileListEl.innerHTML = arr.map((f, i) => `
+      <div class="file-item">
+        <span class="file-item-num">${i+1}.</span>
+        <span class="file-item-name">${f.name}</span>
+        <span style="color:#9ca3af;font-size:12px;">${formatSize(f.size)}</span>
+      </div>`).join('');
+
+    setShow(fileInfoEl);
+    setShow(previewArea);
+    setHide(resultAreaEl);
+    batchResultsEl.innerHTML = '';
+    zipAreaEl.style.display = 'none';
+    zipAreaEl.innerHTML = '';
+  }
+
+  // --- Event listeners ---
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+  fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+  // --- Convert button ---
+  btnConvertEl.addEventListener('click', async () => {
+    if (selectedFiles.length === 0) return;
+
+    hideError();
+    btnConvertEl.disabled = true;
+    setShow(loadingTextEl);
+
+    try {
+      if (selectedFiles.length === 1) await convertSingle(selectedFiles[0]);
+      else await convertBatch();
+    } catch (err) { showError('转换失败：' + err.message); console.error(err); }
+    finally { btnConvertEl.disabled = false; setHide(loadingTextEl); }
+  });
+
+  // --- Single convert ---
+  async function convertSingle(file) {
+    const jpgBlob = await convertHeicToJpegBlob(file);
+    const url = URL.createObjectURL(jpgBlob);
+
+    let baseName = file.name.replace(/\.(heic|HEIC|heif|HEIF)$/, '');
+    const jpgName = baseName + '.jpg';
+
+    resultImgEl.src = url;
+    btnDownloadEl.href = url;
+    btnDownloadEl.download = jpgName;
+
+    setHide(loadingTextEl);
+    setShow(resultAreaEl);
+  }
+
+  // --- Batch convert ---
+  async function convertBatch() {
+    batchResultsEl.innerHTML = '';
+    zipAreaEl.style.display = 'none';
+    zipAreaEl.innerHTML = '';
+    let successCount = 0;
+    const failedFiles = [];
+    const converted = []; // { blob, jpgName }
+
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const file = selectedFiles[i];
+      loadingTextEl.textContent = `正在转换 ${i+1} / ${selectedFiles.length}...`;
+
+      try {
+        const jpgBlob = await convertHeicToJpegBlob(file);
+        const url = URL.createObjectURL(jpgBlob);
+
+        let baseName = file.name.replace(/\.(heic|HEIC|heif|HEIF)$/, '');
+        const jpgName = baseName + '.jpg';
+        converted.push({ blob: jpgBlob, jpgName });
+
+        successCount++;
+
+        const card = document.createElement('div');
+        card.className = 'batch-item';
+        card.innerHTML = `
+          <p class="batch-item-name">${file.name}</p>
+          <img src="${url}" alt="">
+          <button class="btn-download-sm" data-url="${url}" data-name="${jpgName}">&#x2b07; 下载 JPG</button>`;
+        card.querySelector('.btn-download-sm').addEventListener('click', function() {
+          const a = document.createElement('a');
+          a.href = this.dataset.url; a.download = this.dataset.name;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        });
+
+        batchResultsEl.appendChild(card);
+      } catch (err) { console.error('Failed to convert', file.name, err); failedFiles.push(file.name + '（转换失败）'); }
+    }
+
+    // Show bulk ZIP download button when at least one file succeeded
+    if (converted.length > 0) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-zip-download';
+      btn.textContent = `📦 打包下载全部 ${converted.length} 个 JPG（ZIP）`;
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在打包 ZIP...';
+        try {
+          const zip = new JSZip();
+          for (const { blob, jpgName } of converted) {
+            zip.file(jpgName, blob);
+          }
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const zipUrl = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = zipUrl;
+          a.download = 'heic_converted_jpg.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(zipUrl), 5000);
+          btn.textContent = `📦 打包下载全部 ${converted.length} 个 JPG（ZIP）`;
+        } catch (err) {
+          console.error('ZIP creation failed', err);
+          btn.textContent = '❌ ZIP 打包失败，请逐个下载';
+        } finally { btn.disabled = false; }
+      });
+      zipAreaEl.appendChild(btn);
+      zipAreaEl.style.display = 'block';
+    }
+
+    if (failedFiles.length > 0) {
+      showError(successCount > 0 ? `已成功转换 ${successCount} 个文件，失败 ${failedFiles.length} 个：${failedFiles.join('；')}` : `转换失败，共 ${failedFiles.length} 个文件未成功：${failedFiles.join('；')}`);
+      loadingTextEl.textContent = successCount > 0 ? '部分文件转换完成。' : '转换未成功。';
+    } else { loadingTextEl.textContent = `已成功转换 ${successCount} 个文件。`; }
+  }
+
+})(); // end HEIC IIFE
+</script>
+
+<!-- ======================== Video Section (ES Module) ======================== -->
+<script type="module">
+import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { fetchFile } from '@ffmpeg/util';
+
+// ===== Tab switching (ES module scope) =====
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+
+    // Reset video state when switching away
+    if (btn.dataset.tab !== 'video') { resetVideoUI(); }
+  });
+});
+
+// ===== Video elements =====
+const videoDropZone = document.getElementById('videoDropZone');
+const videoFileInputEl = document.getElementById('videoFileInput');
+const videoFileInfoEl = document.getElementById('videoFileInfo');
+const videoFileListEl = document.getElementById('videoFileList');
+const crfSlider = document.getElementById('crfSlider');
+const crfValEl = document.getElementById('crfVal');
+const btnCompressEl = document.getElementById('videoBtnCompress');
+const loadingTextVideo = document.getElementById('videoLoading');
+const progressWrapEl = document.getElementById('videoProgress');
+const progressFillEl = document.getElementById('videoProgressFill');
+const progressLabelEl = document.getElementById('videoProgressLabel');
+const resultVideoAreaEl = document.getElementById('videoResultArea');
+const btnDownloadVideo = document.getElementById('videoBtnDownload');
+const errorMsgElVideo = document.getElementById('videoError');
+const serverNoticeEl = document.getElementById('videoServerNotice');
+const sizeCompEl = document.getElementById('videoSizeComparison');
+
+let selectedVideoFile = null;
+let crfValue = 18; // default high quality (lower CRF = better quality)
+let ffmpegInstance = null;
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function setShow(el) {
+  if (el.classList.contains('progress-bar-wrap')) el.style.display = 'block';
+  else if (el.id === 'videoFileInfo') el.style.display = 'block';
+  else el.classList.add('show');
+}
+
+function setHide(el) {
+  if (el.classList.contains('progress-bar-wrap')) el.style.display = 'none';
+  else if (el.id === 'videoFileInfo') el.style.display = 'none';
+  else el.classList.remove('show');
+}
+
+function showError(msg) { errorMsgElVideo.textContent = msg; setShow(errorMsgElVideo); }
+function hideError() { setHide(errorMsgElVideo); errorMsgElVideo.textContent = ''; }
+
+// Reset video UI when switching tabs
+function resetVideoUI() {
+  setHide(loadingTextVideo);
+  setHide(progressWrapEl);
+  setHide(resultVideoAreaEl);
+  hideError();
+}
+
+// ===== Video file handling =====
+videoDropZone.addEventListener('click', () => videoFileInputEl.click());
+videoDropZone.addEventListener('dragover', (e) => { e.preventDefault(); videoDropZone.classList.add('drag-over'); });
+videoDropZone.addEventListener('dragleave', () => videoDropZone.classList.remove('drag-over'));
+videoDropZone.addEventListener('drop', (e) => { e.preventDefault(); videoDropZone.classList.remove('drag-over'); handleVideoFiles(e.dataTransfer.files); });
+videoFileInputEl.addEventListener('change', (e) => handleVideoFiles(e.target.files));
+
+function handleVideoFiles(files) {
+  hideError();
+  setHide(resultVideoAreaEl);
+
+  const arr = Array.from(files).filter(f => /\.(mov|MOV|mp4|MP4)$/i.test(f.name));
+  if (arr.length === 0) { showError('未检测到 MOV / MP4 文件，请选择 .mov 或 .mp4 格式的视频。'); return; }
+
+  selectedVideoFile = arr[0];
+  videoFileListEl.innerHTML = `
+    <div class="file-item">
+      <span class="file-item-name">${selectedVideoFile.name}</span>
+      <span style="color:#9ca3af;font-size:12px;">${formatSize(selectedVideoFile.size)}</span>
+    </div>`;
+
+  setShow(videoFileInfoEl);
+}
+
+// ===== Quality presets =====
+document.querySelectorAll('.quality-preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.quality-preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    crfValue = parseInt(btn.dataset.crf);
+    crfSlider.value = crfValue;
+    crfValEl.textContent = crfValue;
+  });
+});
+
+crfSlider.addEventListener('input', () => {
+  crfValue = parseInt(crfSlider.value);
+  crfValEl.textContent = crfValue;
+  document.querySelectorAll('.quality-preset-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.crf) === crfValue);
+  });
+});
+
+// ===== Compress button =====
+btnCompressEl.addEventListener('click', async () => {
+  if (!selectedVideoFile) return;
+
+  // Check for SharedArrayBuffer support (needed by FFmpeg.wasm worker mode)
+  if (typeof SharedArrayBuffer === 'undefined') {
+    setShow(serverNoticeEl);
+    showError('此浏览器不支持 SharedArrayBuffer。请使用本地服务器并配置 COOP/COEP 响应头，或使用 Chrome 109+ / Safari 16.4+。');
+    return;
+  }
+
+  hideError();
+  setHide(resultVideoAreaEl);
+  btnCompressEl.disabled = true;
+
+  // Show loading while initializing FFmpeg (one-time, ~15-30s on first load)
+  loadingTextVideo.textContent = '⌛ 正在加载压缩引擎（首次约需 15-30 秒），请稍候...';
+  setShow(loadingTextVideo);
+
+  try {
+    // Create or reuse FFmpeg instance (lazy load)
+    if (!ffmpegInstance || !ffmpegInstance.loaded) {
+      ffmpegInstance = new FFmpeg();
+
+      // Log handler: extract time info for progress feedback
+      ffmpegInstance.on('log', ({ message }) => {
+        // Parse time=X:XX:XX.XX from FFmpeg output for progress tracking
+        const timeMatch = message.match(/time=(\d+):(\d+):(\d+\.\d+)/);
+        if (timeMatch) {
+          const h = parseInt(timeMatch[1]);
+          const m = timeMatch[2].padStart(2, '0');
+          const s = Math.floor(parseFloat(timeMatch[3])).toString().padStart(2, '0');
+          progressLabelEl.textContent = `压缩中... ${h > 0 ? h + ':' : ''}${m}:${s}`;
+        } else if (message.includes('speed=')) {
+          const speedMatch = message.match(/speed=\S+/);
+          progressLabelEl.textContent = '压缩中... ' + (speedMatch ? speedMatch[0] : '');
+        } else if (message.includes('frame=')) {
+          const frameMatch = message.match(/frame=\s*(\d+)/);
+          progressLabelEl.textContent = frameMatch ? `压缩中... 第 ${frameMatch[1]} 帧` : '压缩中...';
+        } else {
+          progressLabelEl.textContent = '处理中...';
+        }
+      });
+
+      // Progress handler for frame-based progress estimation
+      ffmpegInstance.on('progress', ({ progress, time }) => {
+        if (progress > 0 && progress < 100) {
+          const pct = Math.min(Math.round(progress * 100), 98);
+          progressFillEl.style.width = pct + '%';
+
+          if (time > 0) {
+            const tMin = Math.floor(time / 60000);
+            const tSec = String(Math.floor((time % 60000) / 1000)).padStart(2, '0');
+            progressLabelEl.textContent = `压缩中... ${pct}% (${tMin}:${tSec})`;
+          } else {
+            progressLabelEl.textContent = `压缩中... ${pct}%`;
+          }
+        } else if (progress >= 100) {
+          progressFillEl.style.width = '100%';
+          progressLabelEl.textContent = '即将完成...';
+        }
+      });
+
+      // Load FFmpeg.wasm core (from CDN)
+      const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+      await ffmpegInstance.load({
+        classWorkerURL: new URL('/ffmpeg-worker.js', window.location.href).href,
+        coreURL: baseURL + '/ffmpeg-core.js',
+        wasmURL: baseURL + '/ffmpeg-core.wasm'
+      });
+    }
+
+    // FFmpeg loaded successfully, hide server notice if visible
+    setHide(serverNoticeEl);
+
+    // Hide initial loading text, show progress bar
+    setHide(loadingTextVideo);
+    setShow(progressWrapEl);
+    progressFillEl.style.width = '0%';
+    progressLabelEl.textContent = '⌛ 正在读取视频文件...';
+
+    // Read input file into memory
+    const inputData = await fetchFile(selectedVideoFile);
+    progressLabelEl.textContent = '⌛ 正在写入临时文件...';
+
+    // Use a sanitized filename to avoid WASM FS path issues
+    const safeName = selectedVideoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').toLowerCase();
+    const ext = safeName.split('.').pop();
+
+    // Write input file to FFmpeg virtual filesystem
+    await ffmpegInstance.writeFile(safeName, inputData);
+
+    // Build FFmpeg command for high-quality H.264 compression
+    // -crf: Constant Rate Factor (15-28, lower=better quality)
+    // -preset: encoding speed vs compression ratio tradeoff (faster=smaller file for same quality, but slower)
+    // -pix_fmt yuv420p: maximum compatibility with media players
+    const args = [
+      '-i', safeName,          // input file
+      '-c:v', 'libx264',       // video codec: H.264 (broadest compatibility)
+      '-crf', String(crfValue), // quality: 15=best, 23=default, 28=smallest
+      '-preset', 'medium',     // encode speed vs compression tradeoff
+      '-pix_fmt', 'yuv420p',   // pixel format for maximum player compatibility
+      '-c:a', 'aac',           // audio codec: AAC (universal support)
+      '-b:a', '128k',          // audio bitrate: 128kbps (good quality)
+      '-movflags', '+faststart', // web-optimized: moov atom at beginning for streaming
+      '-y',                    // overwrite output file without asking
+      'compressed.mp4'         // output filename (must match readFile below)
+    ];
+
+    progressLabelEl.textContent = '压缩中...';
+
+    // Execute compression (this runs for minutes on large files)
+    await ffmpegInstance.exec(args);
+
+    progressLabelEl.textContent = '⌛ 正在读取压缩结果...';
+
+    // Read the compressed output from virtual filesystem
+    const outData = await ffmpegInstance.readFile('compressed.mp4');
+
+    // Clean up temporary files in virtual filesystem
+    await ffmpegInstance.deleteFile(safeName).catch(() => {});
+
+    // Create download blob
+    const outputBlob = new Blob([outData], { type: 'video/mp4' });
+
+    // Generate download URL
+    const url = URL.createObjectURL(outputBlob);
+    let baseName = selectedVideoFile.name.replace(/\.(mov|MOV|mp4|MP4)$/, '');
+    const outName = baseName + '_compressed.mp4';
+
+    btnDownloadVideo.href = url;
+    btnDownloadVideo.download = outName;
+
+    // Show size comparison
+    const ratio = ((1 - outputBlob.size / selectedVideoFile.size) * 100);
+    let ratioText = '';
+    if (ratio > 0) {
+      ratioText = `（减小了 ${Math.round(ratio)}%，从 ${formatSize(selectedVideoFile.size)} 到 ${formatSize(outputBlob.size)}`;
+    } else if (ratio < 0) {
+      ratioText = `（增大了 ${Math.round(Math.abs(ratio))}% - 原视频可能已经过高度压缩）`;
+    } else {
+      ratioText = '（体积基本不变，原视频已很高效）';
+    }
+
+    sizeCompEl.innerHTML = `原始: <strong>${formatSize(selectedVideoFile.size)}</strong> → 压缩后: <strong>${formatSize(outputBlob.size)}</strong>` +
+      ` (${crfValue === 18 ? '高质量模式' : crfValue === 23 ? '均衡模式' : '小体积模式'})` +
+      ratioText;
+
+    setHide(progressWrapEl);
+    setShow(resultVideoAreaEl);
+
+  } catch (err) {
+    console.error('压缩失败:', err);
+    setHide(progressWrapEl);
+    setHide(loadingTextVideo);
+
+    const errMsg = String(err && err.message ? err.message : err).toLowerCase();
+    if (errMsg.includes('sharedarraybuffer') || errMsg.includes('coop') || errMsg.includes('coep')) {
+      setShow(serverNoticeEl);
+      showError('压缩引擎需要本地服务器环境（COOP/COEP 头）。请运行 python3 serve.py 后访问 http://localhost:8000/index.html');
+    } else {
+      showError('压缩失败：' + (err && err.message ? err.message : String(err)));
+    }
+  } finally { btnCompressEl.disabled = false; }
+});
+
+</script>
+</body>
+</html>

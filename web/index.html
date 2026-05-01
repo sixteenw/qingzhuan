@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轻转</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f4f2;
+  --surface: #ffffff;
+  --border: #e8e6e2;
+  --border-strong: #d4d1cc;
+  --text: #1d1d1f;
+  --text-secondary: #86868b;
+  --text-tertiary: #aeaeb2;
+  --accent: #0066ff;
+  --accent-soft: #e8f2ff;
+  --accent-hover: #0052cc;
+  --success: #30b158;
+  --success-soft: #e8f8ed;
+  --warning: #e8970b;
+  --warning-soft: #fef8ec;
+  --danger: #e03040;
+  --danger-soft: #fdecee;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-full: 999px;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding: 32px 20px 28px;
+}
+
+.app-shell {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+/* Masthead */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px;
+  margin-bottom: 28px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0066ff, #5e5ce6);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.22);
+}
+
+.brand-mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+.masthead h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.masthead .tagline {
+  margin-left: 4px;
+  padding-left: 14px;
+  border-left: 1.5px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Tabs */
+
+.tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eae8e4;
+  gap: 3px;
+  margin-bottom: 18px;
+}
+
+.tab-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Layout */
+
+.tool-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: 18px;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+/* Cards */
+
+.panel-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-body {
+  padding: 18px;
+}
+
+.tool-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tool-head h2,
+.tool-head h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tool-head p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Pill / badge */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+/* Drop zone */
+
+.drop-zone {
+  border: 1.5px dashed #d4d1cc;
+  background: #fafaf8;
+  border-radius: var(--radius-md);
+  padding: 28px 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop-icon {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eeece8;
+  color: var(--text-secondary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.drop-zone:hover .drop-icon,
+.drop-zone.drag-over .drop-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.drop-zone strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.drop-zone p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Selection */
+
+.selection-card,
+.callout,
+.result-card,
+.quality-card,
+.destination-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 16px;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.section-label strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.section-label span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.selection-list {
+  display: grid;
+  gap: 8px;
+}
+
+.selection-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #f8f7f5;
+  font-size: 13px;
+}
+
+.selection-item strong {
+  display: block;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.selection-item span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 3px;
+  display: block;
+}
+
+.selection-extra {
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+/* Buttons */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.12s ease, background 0.12s ease;
+  letter-spacing: -0.01em;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: #f0eeeb;
+  color: var(--text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e6e3df;
+}
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #f8f7f5;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #289c4b;
+}
+
+/* Status card */
+
+.status-card .card-body {
+  display: grid;
+  gap: 14px;
+}
+
+.status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.status-head h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.status-tag {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: #f0eeeb;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.status-message {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.status-hint {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Progress */
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: #ece9e5;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.progress-fill.indeterminate {
+  width: 40%;
+  animation: indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+/* Stage timeline */
+
+.stage-list {
+  display: grid;
+  gap: 0;
+}
+
+.stage-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 6px 0 6px 2px;
+  position: relative;
+}
+
+.stage-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 26px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--border);
+  transition: background 0.2s ease;
+}
+
+.stage-item.complete:not(:last-child)::before {
+  background: var(--success);
+  opacity: 0.5;
+}
+
+.stage-step {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  background: #ece9e5;
+  color: var(--text-tertiary);
+  position: relative;
+  z-index: 1;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stage-item.active .stage-step {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.stage-item.complete .stage-step {
+  background: var(--success);
+  color: #fff;
+}
+
+.stage-item strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+  transition: color 0.2s ease;
+}
+
+.stage-item.active strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.stage-item.complete strong {
+  color: var(--text);
+}
+
+.stage-item span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.stage-item.active span {
+  color: var(--text-secondary);
+}
+
+/* Codec & quality */
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quality-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.mode-btn,
+.quality-btn {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 12px 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+
+.quality-btn {
+  text-align: center;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.mode-btn strong,
+.quality-btn strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mode-btn span,
+.quality-btn span {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.mode-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.12);
+}
+
+.mode-btn.active strong {
+  color: var(--accent);
+}
+
+.quality-btn.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.2);
+}
+
+.quality-btn.active strong,
+.quality-btn.active span {
+  color: #fff;
+}
+
+/* Destination path */
+
+.destination-path {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #f8f7f5;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.destination-path.ready {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px #c8daf8;
+  color: var(--text);
+}
+
+.destination-hint {
+  margin-top: 8px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* Callouts */
+
+.callout {
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 12px 14px;
+}
+
+.callout.info {
+  background: #f5f4f2;
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.callout.warning {
+  background: var(--warning-soft);
+  border-color: rgba(232, 151, 11, 0.2);
+  color: #b0740a;
+}
+
+.callout.success {
+  background: var(--success-soft);
+  border-color: rgba(48, 177, 88, 0.18);
+  color: #1e8a40;
+}
+
+.callout.error {
+  background: var(--danger-soft);
+  border-color: rgba(224, 48, 64, 0.18);
+  color: var(--danger);
+}
+
+/* Results */
+
+.result-summary {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.result-summary strong {
+  color: var(--text);
+}
+
+.preview {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: #f8f7f5;
+  border: 1px solid var(--border);
+}
+
+.kv-list {
+  display: grid;
+  gap: 6px;
+}
+
+.kv-item {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #f8f7f5;
+}
+
+.kv-item strong {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.kv-item span {
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* Utilities */
+
+.hidden { display: none !important; }
+.subgrid { display: grid; gap: 10px; }
+
+/* Footer */
+
+.footer {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+input[type="file"] { display: none; }
+
+/* Responsive */
+
+@media (max-width: 980px) {
+  .tool-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  body { padding: 20px 12px 22px; }
+  .masthead { margin-bottom: 20px; }
+  .masthead .tagline { display: none; }
+  .card-body { padding: 14px; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .quality-options { grid-template-columns: 1fr; }
+  .tabs { width: 100%; }
+  .tab-btn { flex: 1; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="masthead">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="8" width="17" height="32" rx="7" fill="white" opacity="0.28"/>
+        <rect x="27" y="8" width="17" height="32" rx="7" fill="white" opacity="0.55"/>
+        <circle cx="24" cy="24" r="2.5" fill="white"/>
+      </svg>
+    </div>
+    <h1>轻转</h1>
+    <span class="tagline">本地图片转换与视频压缩</span>
+  </header>
+
+  <main class="workspace">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="heic">HEIC 转 JPG</button>
+      <button class="tab-btn" data-tab="video">视频压缩</button>
+    </div>
+
+    <section class="tab-panel active" id="panel-heic">
+      <div class="tool-layout">
+        <div class="stack">
+          <div class="panel-card">
+            <div class="card-body">
+              <div class="tool-head">
+                <div>
+                  <h2>图片转换</h2>
+                  <p>将 HEIC / HEIF 导出为 JPG</p>
+                </div>
+                <span class="pill">macOS 图片引擎</span>
+              </div>
+              <div class="drop-zone" id="heicDropZone">
+                <div class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                </div>
+                <strong>选择 HEIC / HEIF 图片</strong>
+                <p>点击选择，支持单张或批量</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="selection-card hidden" id="heicSelectionCard">
+            <div class="section-label">
+              <strong>已选择的图片</strong>
+              <span id="heicSelectionMeta"></span>
+            </div>
+            <div class="selection-list" id="heicSelectionList"></div>
+          </div>
+
+          <div class="callout info" id="heicInfoCallout">使用 macOS 原生图片引擎处理。</div>
+          <div class="callout error hidden" id="heicErrorCallout"></div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="heicRunBtn" disabled>转换并导出</button>
+            <button class="btn btn-secondary" id="heicSaveAgainBtn" disabled>重新选择导出位置</button>
+            <button class="btn btn-ghost" id="heicClearBtn" disabled>清空</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel-card status-card">
+            <div class="card-body">
+              <div class="status-head">
+                <h3>进度</h3>
+                <span class="status-tag" id="heicStatusTag">待开始</span>
+              </div>
+              <p class="status-message" id="heicStatusMessage">选择图片后即可开始导出 JPG。</p>
+              <div class="progress-track">
+                <div class="progress-fill" id="heicProgressFill"></div>
+              </div>
+              <div class="stage-list" id="heicStageList">
+                <div class="stage-item" data-step="0">
+                  <div class="stage-step">1</div>
+                  <div><strong>准备</strong><span>检查输入文件</span></div>
+                </div>
+                <div class="stage-item" data-step="1">
+                  <div class="stage-step">2</div>
+                  <div><strong>位置</strong><span>选择保存位置</span></div>
+                </div>
+                <div class="stage-item" data-step="2">
+                  <div class="stage-step">3</div>
+                  <div><strong>导出</strong><span>写出 JPG 文件</span></div>
+                </div>
+                <div class="stage-item" data-step="3">
+                  <div class="stage-step">4</div>
+                  <div><strong>完成</strong><span>可打开或查看文件</span></div>
+                </div>
+              </div>
+              <p class="status-hint" id="heicStatusHint"></p>
+            </div>
+          </div>
+
+          <div class="panel-card hidden" id="heicResultCard">
+            <div class="card-body subgrid">
+              <div class="tool-head">
+                <div>
+                  <h3>结果</h3>
+                  <p id="heicResultHeadline">等待转换结果。</p>
+                </div>
+                <span class="pill" id="heicResultPill">JPG</span>
+              </div>
+              <img class="preview hidden" id="heicPreviewImage" alt="JPG 预览">
+              <div class="result-summary" id="heicResultSummary"></div>
+              <div class="kv-list" id="heicResultMeta"></div>
+              <div class="actions" style="margin-top:4px;">
+                <button class="btn btn-success" id="heicOpenFileBtn" disabled>打开文件</button>
+                <button class="btn btn-secondary" id="heicRevealFileBtn" disabled>在访达中显示</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-video">
+      <div class="tool-layout">
+        <div class="stack">
+          <div class="panel-card">
+            <div class="card-body">
+              <div class="tool-head">
+                <div>
+                  <h2>视频压缩</h2>
+                  <p>选择视频、编码模式与质量后压缩为 MP4</p>
+                </div>
+                <span class="pill">macOS AVFoundation</span>
+              </div>
+              <div class="drop-zone" id="videoDropZone">
+                <div class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                </div>
+                <strong>选择视频</strong>
+                <p>支持单个或批量选择</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="selection-card hidden" id="videoSelectionCard">
+            <div class="section-label">
+              <strong>已选择的视频</strong>
+              <span id="videoSelectionMeta"></span>
+            </div>
+            <div class="selection-list" id="videoSelectionList"></div>
+          </div>
+
+          <div class="destination-card">
+            <div class="section-label">
+              <strong>导出位置</strong>
+              <span id="videoOutputModeLabel">运行时选择</span>
+            </div>
+            <div class="destination-path" id="videoOutputPath">开始压缩时选择保存位置。</div>
+            <p class="destination-hint" id="videoOutputHint">默认从源文件同目录开始；单个视频保存为 MP4，批量视频选择导出目录。</p>
+            <div class="actions" style="margin-top:10px;">
+              <button class="btn btn-secondary" id="videoChooseOutputBtn" disabled>提前选择位置</button>
+            </div>
+          </div>
+
+          <div class="quality-card">
+            <div class="section-label">
+              <strong>编码模式</strong>
+              <span>输出 MP4</span>
+            </div>
+            <div class="mode-grid">
+              <button class="mode-btn active" data-codec="h264">
+                <strong>H.264</strong>
+                <span>兼容优先 — 更广泛的设备兼容性</span>
+              </button>
+              <button class="mode-btn" data-codec="hevc">
+                <strong>HEVC (H.265)</strong>
+                <span>体积优先 — 更高的压缩效率</span>
+              </button>
+            </div>
+            <div class="section-label" style="margin-top:14px; margin-bottom:0;">
+              <strong>质量</strong>
+            </div>
+            <div class="quality-options">
+              <button class="quality-btn" data-quality="high">
+                <strong>高质量</strong>
+                <span>保留更多细节</span>
+              </button>
+              <button class="quality-btn active" data-quality="balanced">
+                <strong>标准</strong>
+                <span>默认推荐</span>
+              </button>
+              <button class="quality-btn" data-quality="smaller">
+                <strong>更小体积</strong>
+                <span>更高压缩比</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="callout info" id="videoRuntimeCallout">等待选择视频。</div>
+          <div class="callout error hidden" id="videoErrorCallout"></div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="videoRunBtn" disabled>开始压缩</button>
+            <button class="btn btn-ghost" id="videoClearBtn" disabled>清空</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel-card status-card">
+            <div class="card-body">
+              <div class="status-head">
+                <h3>进度</h3>
+                <span class="status-tag" id="videoStatusTag">待开始</span>
+              </div>
+              <p class="status-message" id="videoStatusMessage">等待选择视频文件。</p>
+              <div class="progress-track">
+                <div class="progress-fill" id="videoProgressFill"></div>
+              </div>
+              <div class="stage-list" id="videoStageList">
+                <div class="stage-item" data-step="0">
+                  <div class="stage-step">1</div>
+                  <div><strong>环境</strong><span>检查系统引擎</span></div>
+                </div>
+                <div class="stage-item" data-step="1">
+                  <div class="stage-step">2</div>
+                  <div><strong>位置</strong><span>确认保存位置</span></div>
+                </div>
+                <div class="stage-item" data-step="2">
+                  <div class="stage-step">3</div>
+                  <div><strong>压缩</strong><span>按当前设置输出 MP4</span></div>
+                </div>
+                <div class="stage-item" data-step="3">
+                  <div class="stage-step">4</div>
+                  <div><strong>完成</strong><span>查看结果</span></div>
+                </div>
+              </div>
+              <p class="status-hint" id="videoStatusHint"></p>
+            </div>
+          </div>
+
+          <div class="panel-card hidden" id="videoResultCard">
+            <div class="card-body subgrid">
+              <div class="tool-head">
+                <div>
+                  <h3>结果</h3>
+                  <p id="videoResultHeadline">等待压缩结果。</p>
+                </div>
+                <span class="pill" id="videoResultPill">MP4</span>
+              </div>
+              <div class="result-summary" id="videoResultSummary"></div>
+              <div class="kv-list" id="videoResultMeta"></div>
+              <div class="actions" style="margin-top:4px;">
+                <button class="btn btn-success" id="videoOpenFileBtn" disabled>打开文件</button>
+                <button class="btn btn-secondary" id="videoRevealFileBtn" disabled>在访达中显示</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Developed by @Kuusi</footer>
+</div>
+
+<script type="module">
+const tauriCore = window.__TAURI__ && window.__TAURI__.core;
+const tauriEvent = window.__TAURI__ && window.__TAURI__.event;
+const isDesktopApp = !!(tauriCore && typeof tauriCore.invoke === "function");
+
+const heicState = {
+  files: [],
+  busy: false,
+  single: null,
+  batch: null,
+  batchProgress: null,
+  batchProgressUnlisten: null
+};
+
+const videoState = {
+  busy: false,
+  files: [],
+  outputPath: "",
+  result: null,
+  batch: null,
+  engineChecked: false,
+  engineMessage: "",
+  engineAvailable: false,
+  codecMode: "h264",
+  qualityMode: "balanced",
+  batchProgress: null,
+  batchProgressUnlisten: null
+};
+
+const heicEls = {
+  dropZone: document.getElementById("heicDropZone"),
+  selectionCard: document.getElementById("heicSelectionCard"),
+  selectionMeta: document.getElementById("heicSelectionMeta"),
+  selectionList: document.getElementById("heicSelectionList"),
+  info: document.getElementById("heicInfoCallout"),
+  error: document.getElementById("heicErrorCallout"),
+  runBtn: document.getElementById("heicRunBtn"),
+  saveAgainBtn: document.getElementById("heicSaveAgainBtn"),
+  clearBtn: document.getElementById("heicClearBtn"),
+  statusTag: document.getElementById("heicStatusTag"),
+  statusMessage: document.getElementById("heicStatusMessage"),
+  statusHint: document.getElementById("heicStatusHint"),
+  progressFill: document.getElementById("heicProgressFill"),
+  stageList: document.getElementById("heicStageList"),
+  resultCard: document.getElementById("heicResultCard"),
+  resultHeadline: document.getElementById("heicResultHeadline"),
+  resultSummary: document.getElementById("heicResultSummary"),
+  resultMeta: document.getElementById("heicResultMeta"),
+  resultPill: document.getElementById("heicResultPill"),
+  preview: document.getElementById("heicPreviewImage"),
+  openFileBtn: document.getElementById("heicOpenFileBtn"),
+  revealFileBtn: document.getElementById("heicRevealFileBtn")
+};
+
+const videoEls = {
+  dropZone: document.getElementById("videoDropZone"),
+  selectionCard: document.getElementById("videoSelectionCard"),
+  selectionMeta: document.getElementById("videoSelectionMeta"),
+  selectionList: document.getElementById("videoSelectionList"),
+  outputModeLabel: document.getElementById("videoOutputModeLabel"),
+  outputPath: document.getElementById("videoOutputPath"),
+  outputHint: document.getElementById("videoOutputHint"),
+  chooseOutputBtn: document.getElementById("videoChooseOutputBtn"),
+  runtime: document.getElementById("videoRuntimeCallout"),
+  error: document.getElementById("videoErrorCallout"),
+  runBtn: document.getElementById("videoRunBtn"),
+  clearBtn: document.getElementById("videoClearBtn"),
+  statusTag: document.getElementById("videoStatusTag"),
+  statusMessage: document.getElementById("videoStatusMessage"),
+  statusHint: document.getElementById("videoStatusHint"),
+  progressFill: document.getElementById("videoProgressFill"),
+  stageList: document.getElementById("videoStageList"),
+  resultCard: document.getElementById("videoResultCard"),
+  resultHeadline: document.getElementById("videoResultHeadline"),
+  resultSummary: document.getElementById("videoResultSummary"),
+  resultMeta: document.getElementById("videoResultMeta"),
+  resultPill: document.getElementById("videoResultPill"),
+  openFileBtn: document.getElementById("videoOpenFileBtn"),
+  revealFileBtn: document.getElementById("videoRevealFileBtn"),
+  modeButtons: Array.from(document.querySelectorAll(".mode-btn")),
+  qualityButtons: Array.from(document.querySelectorAll(".quality-btn"))
+};
+
+const REVEAL_ACTION_TEXT = "在访达中显示";
+const VIDEO_OUTPUT_EMPTY_TEXT = "开始压缩时选择保存位置。";
+const VIDEO_CODEC_LABELS = {
+  h264: "H.264（兼容优先）",
+  hevc: "HEVC（体积优先）"
+};
+const VIDEO_QUALITY_LABELS = {
+  high: "高质量",
+  balanced: "标准",
+  smaller: "更小体积"
+};
+
+function formatSize(bytes) {
+  if (!Number.isFinite(bytes)) return "-";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function summarizeList(items, limit = 4, separator = "、") {
+  if (!items.length) return "";
+  const visibleItems = items.slice(0, limit);
+  const remainder = items.length - visibleItems.length;
+  return `${visibleItems.join(separator)}${remainder > 0 ? ` 等 ${items.length} 项` : ""}`;
+}
+
+function setCallout(element, kind, message) {
+  element.textContent = message;
+  element.className = `callout ${kind}`;
+}
+
+function showElement(element, visible) {
+  element.classList.toggle("hidden", !visible);
+}
+
+function resetProgressBar(element) {
+  element.classList.remove("indeterminate");
+  element.style.width = "0%";
+}
+
+function setProgressBar(element, progress, indeterminate = false) {
+  if (indeterminate) {
+    element.classList.add("indeterminate");
+    element.style.width = "40%";
+    return;
+  }
+  element.classList.remove("indeterminate");
+  element.style.width = `${Math.max(0, Math.min(progress, 100))}%`;
+}
+
+function updateStageList(listEl, currentStep, progressWithinStep, statusText, hintText, tagText, options = {}) {
+  const steps = Array.from(listEl.querySelectorAll(".stage-item"));
+  const stepCount = steps.length;
+  const finalStep = stepCount - 1;
+  const completed = options.completeAll ? finalStep : currentStep;
+  const safeCurrent = Math.max(0, Math.min(currentStep, finalStep));
+  const safeFraction = Math.max(0, Math.min(progressWithinStep, 1));
+
+  steps.forEach((item, index) => {
+    item.classList.toggle("complete", options.completeAll ? true : index < safeCurrent);
+    item.classList.toggle("active", !options.completeAll && index === safeCurrent);
+  });
+
+  const widthBase = options.completeAll
+    ? 100
+    : ((safeCurrent + safeFraction) / stepCount) * 100;
+
+  setProgressBar(options.progressEl, widthBase, !!options.indeterminate);
+  options.messageEl.textContent = statusText;
+  options.hintEl.textContent = hintText;
+  options.tagEl.textContent = tagText;
+}
+
+async function invokeCommand(name, payload = {}) {
+  if (!isDesktopApp) {
+    throw new Error("当前页面需要在 Tauri 桌面应用中运行。");
+  }
+  return tauriCore.invoke(name, payload);
+}
+
+function replaceHeicExtension(fileName) {
+  return fileName.replace(/\.(heic|heif)$/i, "") + ".jpg";
+}
+
+function resetHeicResults() {
+  heicState.single = null;
+  heicState.batch = null;
+  showElement(heicEls.resultCard, false);
+  showElement(heicEls.preview, false);
+  heicEls.resultMeta.innerHTML = "";
+  heicEls.resultSummary.textContent = "";
+  heicEls.resultHeadline.textContent = "等待转换结果。";
+  heicEls.openFileBtn.disabled = true;
+  heicEls.revealFileBtn.disabled = true;
+  heicEls.saveAgainBtn.disabled = true;
+  heicEls.openFileBtn.textContent = "打开文件";
+  heicEls.revealFileBtn.textContent = REVEAL_ACTION_TEXT;
+  heicEls.saveAgainBtn.textContent = "重新选择导出位置";
+  heicEls.resultPill.textContent = "JPG";
+}
+
+function resetHeicTask(clearFiles = false) {
+  void clearHeicBatchProgressListener();
+  if (clearFiles) {
+    heicState.files = [];
+    heicEls.selectionList.innerHTML = "";
+    heicEls.selectionMeta.textContent = "";
+    showElement(heicEls.selectionCard, false);
+  }
+  resetHeicResults();
+  heicState.busy = false;
+  heicState.batchProgress = null;
+  heicState.batchProgressUnlisten = null;
+  heicEls.runBtn.disabled = heicState.files.length === 0;
+  heicEls.clearBtn.disabled = heicState.files.length === 0;
+  updateStageList(
+    heicEls.stageList,
+    0,
+    0,
+    "选择图片后即可开始导出 JPG。",
+    "",
+    "待开始",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+  );
+  setCallout(heicEls.info, "info", "使用 macOS 原生图片引擎处理。");
+  showElement(heicEls.error, false);
+}
+
+function renderHeicSelection() {
+  if (!heicState.files.length) {
+    showElement(heicEls.selectionCard, false);
+    heicEls.runBtn.disabled = true;
+    heicEls.clearBtn.disabled = true;
+    return;
+  }
+
+  const totalBytes = heicState.files.reduce((sum, file) => sum + file.size, 0);
+  heicEls.selectionMeta.textContent = `${heicState.files.length} 张，合计 ${formatSize(totalBytes)}`;
+  heicEls.selectionList.innerHTML = heicState.files
+    .slice(0, 5)
+    .map((file) => `
+      <div class="selection-item">
+        <div>
+          <strong>${escapeHtml(file.name)}</strong>
+          <span>${escapeHtml(replaceHeicExtension(file.name))}</span>
+        </div>
+        <div>${formatSize(file.size)}</div>
+      </div>
+    `)
+    .join("");
+
+  if (heicState.files.length > 5) {
+    heicEls.selectionList.insertAdjacentHTML(
+      "beforeend",
+      `<div class="selection-extra">其余 ${heicState.files.length - 5} 张按同样方式处理。</div>`
+    );
+  }
+
+  showElement(heicEls.selectionCard, true);
+  heicEls.runBtn.disabled = heicState.busy;
+  heicEls.clearBtn.disabled = heicState.busy;
+  heicEls.runBtn.textContent = heicState.files.length > 1
+    ? `转换并导出 ${heicState.files.length} 张 JPG`
+    : "转换并导出 JPG";
+}
+
+function renderHeicSingleResult() {
+  const result = heicState.single;
+  if (!result) return;
+
+  showElement(heicEls.resultCard, true);
+  showElement(heicEls.preview, false);
+  heicEls.resultHeadline.textContent = "已导出。";
+  heicEls.resultSummary.innerHTML = `<strong>${escapeHtml(result.defaultName)}</strong> 已写入本机，可直接打开或在访达中显示。`;
+  heicEls.resultMeta.innerHTML = `
+    <div class="kv-item">
+      <strong>源文件</strong>
+      <span>${escapeHtml(result.sourceName)}</span>
+    </div>
+    <div class="kv-item">
+      <strong>导出文件</strong>
+      <span>${escapeHtml(result.defaultName)} · ${formatSize(result.size)}</span>
+    </div>
+    <div class="kv-item">
+      <strong>保存位置</strong>
+      <span>${escapeHtml(result.savedPath || "尚未保存")}</span>
+    </div>
+  `;
+  heicEls.openFileBtn.disabled = false;
+  heicEls.revealFileBtn.disabled = false;
+  heicEls.saveAgainBtn.disabled = false;
+  heicEls.openFileBtn.textContent = "打开文件";
+  heicEls.revealFileBtn.textContent = REVEAL_ACTION_TEXT;
+  heicEls.saveAgainBtn.textContent = "重新选择导出位置";
+  heicEls.resultPill.textContent = "已导出";
+}
+
+function renderHeicBatchResult() {
+  const result = heicState.batch;
+  if (!result) return;
+
+  showElement(heicEls.resultCard, true);
+  showElement(heicEls.preview, false);
+  const successCount = result.savedCount;
+  const failureCount = result.failures.length;
+  const successPreview = summarizeList(result.savedFileNames.map((item) => escapeHtml(item)));
+  const failurePreview = summarizeList(result.failures.map((item) => escapeHtml(item)), 3, "；");
+
+  if (!successCount) {
+    heicEls.resultHeadline.textContent = "无可导出的结果。";
+    heicEls.resultSummary.innerHTML = `所选图片未能成功转换，请查看失败项后重试。`;
+  } else if (result.directoryPath) {
+    heicEls.resultHeadline.textContent = "批量导出已完成。";
+    heicEls.resultSummary.innerHTML = `<strong>${successCount} 张 JPG</strong> 已写入所选目录${failureCount ? `，另有 ${failureCount} 张失败` : ""}。`;
+  } else {
+    heicEls.resultHeadline.textContent = "等待导出目录。";
+    heicEls.resultSummary.innerHTML = `已生成 <strong>${successCount} 张 JPG</strong>${failureCount ? `，另有 ${failureCount} 张未成功` : ""}，请选择目录完成导出。`;
+  }
+
+  heicEls.resultMeta.innerHTML = `
+    <div class="kv-item">
+      <strong>成功转换</strong>
+      <span>${successCount ? `${successCount} 张${successPreview ? `：${successPreview}` : ""}` : "无"}</span>
+    </div>
+    <div class="kv-item">
+      <strong>导出目录</strong>
+      <span>${escapeHtml(result.directoryPath || "尚未选择")}</span>
+    </div>
+    <div class="kv-item">
+      <strong>失败项</strong>
+      <span>${failureCount ? failurePreview : "无"}</span>
+    </div>
+  `;
+  heicEls.openFileBtn.disabled = !result.directoryPath;
+  heicEls.revealFileBtn.disabled = !result.directoryPath;
+  heicEls.saveAgainBtn.disabled = successCount === 0;
+  heicEls.openFileBtn.textContent = "打开导出目录";
+  heicEls.revealFileBtn.textContent = REVEAL_ACTION_TEXT;
+  heicEls.saveAgainBtn.textContent = "重新选择导出目录";
+  heicEls.resultPill.textContent = !successCount ? "无结果" : "已导出";
+}
+
+async function exportSingleHeic() {
+  const source = heicState.files[0];
+  if (!source) return;
+  const existingResult = heicState.single;
+  const defaultName = existingResult?.defaultName || replaceHeicExtension(source.name);
+
+  updateStageList(
+    heicEls.stageList,
+    1,
+    0.2,
+    "选择 JPG 保存位置。",
+    "",
+    "等待位置",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+  );
+
+  const outputPath = await invokeCommand("pick_image_save_path", {
+    defaultName,
+    sourcePath: source.path
+  });
+  if (!outputPath) {
+    setCallout(heicEls.info, "warning", "取消了保存位置选择，当前任务保留。");
+    if (existingResult) {
+      renderHeicSingleResult();
+    }
+    updateStageList(
+      heicEls.stageList,
+      0,
+      0.2,
+      "已保留任务，等待再次开始。",
+      "",
+      "已就绪",
+      { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+    );
+    return;
+  }
+
+  updateStageList(
+    heicEls.stageList,
+    2,
+    0.7,
+    `正在写出 ${source.name}。`,
+    "系统引擎生成 JPG 中。",
+    "写入中",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag, indeterminate: true }
+  );
+
+  const saved = await invokeCommand("convert_heic_file", {
+    inputPath: source.path,
+    outputPath,
+  });
+
+  heicState.single = {
+    sourceName: source.name,
+    defaultName: saved.fileName,
+    size: saved.size,
+    savedPath: saved.path
+  };
+  renderHeicSingleResult();
+  setCallout(heicEls.info, "success", "JPG 已导出完成。");
+  updateStageList(
+    heicEls.stageList,
+    3,
+    1,
+    "导出完成。",
+    "",
+    "已完成",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag, completeAll: true }
+  );
+}
+
+async function exportBatchHeic() {
+  if (!heicState.files.length) return;
+  const existingResult = heicState.batch;
+
+  updateStageList(
+    heicEls.stageList,
+    1,
+    0.2,
+    "选择批量导出目录。",
+    "",
+    "等待位置",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+  );
+
+  const directoryPath = await invokeCommand("pick_export_directory", {
+    basePath: heicState.files[0]?.path || null
+  });
+  if (!directoryPath) {
+    setCallout(heicEls.info, "warning", "取消了导出目录选择，当前任务保留。");
+    if (existingResult) {
+      renderHeicBatchResult();
+    }
+    updateStageList(
+      heicEls.stageList,
+      0,
+      0.2,
+      "已保留任务，等待再次开始。",
+      "",
+      "已就绪",
+      { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+    );
+    return;
+  }
+
+  await setupHeicBatchProgressListener();
+  updateStageList(
+    heicEls.stageList,
+    2,
+    0.25,
+    `准备写出 ${heicState.files.length} 张图片。`,
+    "正在启动批量导出。",
+    "写入中",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag, indeterminate: true }
+  );
+
+  const saved = await invokeCommand("convert_heic_batch", {
+    inputPaths: heicState.files.map((item) => item.path),
+    directoryPath,
+  });
+
+  heicState.batch = {
+    directoryPath: saved.directoryPath,
+    savedFileNames: saved.fileNames,
+    savedCount: saved.savedCount,
+    failures: saved.failures
+  };
+  renderHeicBatchResult();
+  setCallout(
+    heicEls.info,
+    "success",
+    `已写入 ${saved.savedCount} 张 JPG 到所选目录。${saved.failures.length ? "部分文件转换失败。" : ""}`
+  );
+
+  if (!saved.savedCount) {
+    throw new Error("所有图片都未能转换，请检查源文件后重试。");
+  }
+
+  updateStageList(
+    heicEls.stageList,
+    3,
+    1,
+    "批量导出完成。",
+    "",
+    "已完成",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag, completeAll: true }
+  );
+}
+
+async function runHeicFlow() {
+  if (!heicState.files.length || heicState.busy) return;
+
+  heicState.busy = true;
+  heicEls.runBtn.disabled = true;
+  heicEls.saveAgainBtn.disabled = true;
+  heicEls.clearBtn.disabled = true;
+  showElement(heicEls.error, false);
+  resetHeicResults();
+  setCallout(heicEls.info, "info", "准备中，单张会先选位置再导出，批量会先选目录。");
+
+  try {
+    updateStageList(
+      heicEls.stageList,
+      0,
+      0.9,
+      "正在准备任务。",
+      "",
+      "准备中",
+      { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+    );
+
+    if (heicState.files.length === 1) {
+      await exportSingleHeic();
+    } else {
+      await exportBatchHeic();
+    }
+  } catch (error) {
+    setCallout(heicEls.error, "error", `处理失败：${error.message || error}`);
+    showElement(heicEls.error, true);
+    setCallout(heicEls.info, "warning", "任务未完成，可调整输入后重试。");
+    updateStageList(
+      heicEls.stageList,
+      2,
+      0.4,
+      "任务被中断。",
+      error.message || String(error),
+      "失败",
+      { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+    );
+  } finally {
+    await clearHeicBatchProgressListener();
+    heicState.busy = false;
+    heicEls.runBtn.disabled = heicState.files.length === 0;
+    heicEls.saveAgainBtn.disabled = !(heicState.single || (heicState.batch && heicState.batch.savedCount));
+    heicEls.clearBtn.disabled = heicState.files.length === 0;
+  }
+}
+
+async function rerunHeicExport() {
+  if (heicState.busy) return;
+  try {
+    if (heicState.single) {
+      await exportSingleHeic();
+    } else if (heicState.batch && heicState.batch.savedCount) {
+      await exportBatchHeic();
+    }
+  } catch (error) {
+    setCallout(heicEls.error, "error", `重新导出失败：${error.message || error}`);
+    showElement(heicEls.error, true);
+  }
+}
+
+async function ensureImageEngine() {
+  if (!isDesktopApp) {
+    throw new Error("当前页面需要在 Tauri 桌面应用中运行。");
+  }
+
+  const status = await invokeCommand("check_image_engine_available");
+  if (!status.available) {
+    throw new Error(status.detail || "系统图片引擎不可用。");
+  }
+}
+
+async function clearHeicBatchProgressListener() {
+  if (!heicState.batchProgressUnlisten) return;
+  try {
+    const unlisten = await heicState.batchProgressUnlisten;
+    if (typeof unlisten === "function") unlisten();
+  } catch {}
+  heicState.batchProgressUnlisten = null;
+}
+
+async function setupHeicBatchProgressListener() {
+  await clearHeicBatchProgressListener();
+  if (!tauriEvent || typeof tauriEvent.listen !== "function") return;
+  heicState.batchProgressUnlisten = tauriEvent.listen("heic-batch-progress", (event) => {
+    const payload = event.payload || {};
+    heicState.batchProgress = payload;
+    updateStageList(
+      heicEls.stageList,
+      2,
+      0.55,
+      `正在转换 ${payload.currentIndex || 0} / ${payload.totalCount || 0}：${payload.currentName || ""}`,
+      "正在写出 JPG。",
+      "写入中",
+      { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag, indeterminate: true }
+    );
+  });
+}
+
+function handleHeicFiles(files) {
+  if (!files.length) {
+    setCallout(heicEls.error, "error", "未检测到 HEIC / HEIF 图片，请重新选择。");
+    showElement(heicEls.error, true);
+    return;
+  }
+
+  heicState.files = files;
+  showElement(heicEls.error, false);
+  resetHeicResults();
+  renderHeicSelection();
+  updateStageList(
+    heicEls.stageList,
+    0,
+    0.2,
+    files.length > 1
+      ? `已载入 ${files.length} 张图片。`
+      : `已载入 ${files[0].name}。`,
+    "",
+    "已就绪",
+    { progressEl: heicEls.progressFill, messageEl: heicEls.statusMessage, hintEl: heicEls.statusHint, tagEl: heicEls.statusTag }
+  );
+  setCallout(
+    heicEls.info,
+    "info",
+    files.length > 1
+      ? "批量模式。选择导出目录后系统引擎逐张写出 JPG。"
+      : "单张模式。选择保存位置后系统引擎直接生成 JPG。"
+  );
+}
+
+async function chooseHeicFiles() {
+  showElement(heicEls.error, false);
+
+  try {
+    await ensureImageEngine();
+    const files = await invokeCommand("pick_heic_files");
+    if (!files.length) return;
+    handleHeicFiles(files);
+  } catch (error) {
+    setCallout(heicEls.error, "error", `无法选择图片：${error.message || error}`);
+    showElement(heicEls.error, true);
+  }
+}
+
+function resetVideoTask() {
+  void clearVideoBatchProgressListener();
+  videoState.busy = false;
+  videoState.files = [];
+  videoState.outputPath = "";
+  videoState.result = null;
+  videoState.batch = null;
+  videoState.batchProgress = null;
+  videoState.batchProgressUnlisten = null;
+  showElement(videoEls.selectionCard, false);
+  showElement(videoEls.resultCard, false);
+  videoEls.selectionList.innerHTML = "";
+  videoEls.selectionMeta.textContent = "";
+  videoEls.outputPath.textContent = VIDEO_OUTPUT_EMPTY_TEXT;
+  videoEls.outputPath.classList.remove("ready");
+  videoEls.outputModeLabel.textContent = "运行时选择";
+  videoEls.outputHint.textContent = "默认从源文件同目录开始；单个视频保存为 MP4，批量视频选择导出目录。";
+  videoEls.chooseOutputBtn.disabled = true;
+  videoEls.runBtn.disabled = true;
+  videoEls.clearBtn.disabled = true;
+  videoEls.openFileBtn.disabled = true;
+  videoEls.revealFileBtn.disabled = true;
+  videoEls.chooseOutputBtn.textContent = "提前选择位置";
+  videoEls.runBtn.textContent = "开始压缩";
+  videoEls.resultHeadline.textContent = "等待压缩结果。";
+  videoEls.resultSummary.textContent = "";
+  videoEls.resultMeta.innerHTML = "";
+  videoEls.resultPill.textContent = "MP4";
+  videoEls.openFileBtn.textContent = "打开文件";
+  videoEls.revealFileBtn.textContent = REVEAL_ACTION_TEXT;
+  videoState.codecMode = "h264";
+  videoState.qualityMode = "balanced";
+  videoEls.modeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.codec === videoState.codecMode);
+  });
+  videoEls.qualityButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.quality === videoState.qualityMode);
+  });
+  showElement(videoEls.error, false);
+  updateStageList(
+    videoEls.stageList,
+    0,
+    0,
+    "等待选择视频。",
+    "",
+    "待开始",
+    { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+  );
+}
+
+function isVideoBatchMode() {
+  return videoState.files.length > 1;
+}
+
+function getVideoPrimaryFile() {
+  return videoState.files[0] || null;
+}
+
+function getVideoTotalBytes() {
+  return videoState.files.reduce((sum, file) => sum + file.size, 0);
+}
+
+function currentVideoCodecLabel() {
+  return VIDEO_CODEC_LABELS[videoState.codecMode] || VIDEO_CODEC_LABELS.h264;
+}
+
+function currentVideoQualityLabel() {
+  return VIDEO_QUALITY_LABELS[videoState.qualityMode] || VIDEO_QUALITY_LABELS.balanced;
+}
+
+function getVideoResultChangeState() {
+  const currentResult = videoState.batch || videoState.result;
+  if (!currentResult) {
+    return { outputChanged: false, codecChanged: false, qualityChanged: false };
+  }
+  return {
+    outputChanged: !!videoState.outputPath && videoState.outputPath !== currentResult.resultPath,
+    codecChanged: videoState.codecMode !== currentResult.codecMode,
+    qualityChanged: videoState.qualityMode !== currentResult.qualityMode
+  };
+}
+
+function renderVideoOutputState() {
+  const batchMode = isVideoBatchMode();
+  videoEls.outputModeLabel.textContent = batchMode ? "导出目录" : "保存位置";
+
+  if (!videoState.outputPath) {
+    videoEls.outputPath.textContent = batchMode ? "开始压缩时选择导出目录。" : VIDEO_OUTPUT_EMPTY_TEXT;
+    videoEls.outputPath.classList.remove("ready");
+    videoEls.outputHint.textContent = videoState.files.length
+      ? (batchMode ? "运行时会先选择导出目录，默认从首个源文件同目录开始。" : "运行时会先选择保存位置，默认从源文件同目录开始。")
+      : "默认从源文件同目录开始；单个视频保存为 MP4，批量视频选择导出目录。";
+    videoEls.chooseOutputBtn.textContent = batchMode ? "选择导出目录" : "选择保存位置";
+    return;
+  }
+
+  const { outputChanged, codecChanged, qualityChanged } = getVideoResultChangeState();
+  videoEls.outputPath.textContent = videoState.outputPath;
+  videoEls.outputPath.classList.add("ready");
+  videoEls.chooseOutputBtn.textContent = batchMode ? "重新选择导出目录" : "重新选择保存位置";
+  videoEls.outputHint.textContent = outputChanged || codecChanged || qualityChanged
+    ? "设置已变更。"
+    : "位置已就绪。";
+}
+
+function renderVideoSelection() {
+  if (!videoState.files.length) {
+    showElement(videoEls.selectionCard, false);
+    videoEls.chooseOutputBtn.disabled = true;
+    videoEls.runBtn.disabled = true;
+    videoEls.clearBtn.disabled = true;
+    videoEls.runBtn.textContent = "开始压缩";
+    renderVideoOutputState();
+    return;
+  }
+
+  const totalBytes = getVideoTotalBytes();
+  const batchMode = isVideoBatchMode();
+  videoEls.selectionMeta.textContent = batchMode
+    ? `${videoState.files.length} 个，合计 ${formatSize(totalBytes)}`
+    : formatSize(totalBytes);
+  videoEls.selectionList.innerHTML = videoState.files
+    .slice(0, 5)
+    .map((file) => `
+      <div class="selection-item">
+        <div>
+          <strong>${escapeHtml(file.name)}</strong>
+          <span>${escapeHtml(file.path)}</span>
+        </div>
+        <div>${formatSize(file.size)}</div>
+      </div>
+    `)
+    .join("");
+  if (videoState.files.length > 5) {
+    videoEls.selectionList.insertAdjacentHTML(
+      "beforeend",
+      `<div class="selection-extra">其余 ${videoState.files.length - 5} 个视频会按相同设置压缩。</div>`
+    );
+  }
+  showElement(videoEls.selectionCard, true);
+  renderVideoOutputState();
+  const { outputChanged, codecChanged, qualityChanged } = getVideoResultChangeState();
+  videoEls.chooseOutputBtn.disabled = videoState.busy;
+  videoEls.runBtn.disabled = videoState.busy || !videoState.engineAvailable;
+  videoEls.clearBtn.disabled = videoState.busy;
+  videoEls.runBtn.textContent = (videoState.result || videoState.batch)
+    ? ((outputChanged || codecChanged || qualityChanged) ? "按新设置压缩" : "重新压缩")
+    : "开始压缩";
+}
+
+function renderVideoSingleResult() {
+  const result = videoState.result;
+  if (!result) return;
+
+  const { outputChanged, codecChanged, qualityChanged } = getVideoResultChangeState();
+  const delta = result.originalSize > 0
+    ? ((1 - result.outputSize / result.originalSize) * 100)
+    : 0;
+  const changeText = delta > 0
+    ? `体积减少约 ${Math.round(delta)}%`
+    : delta < 0
+      ? `体积增加约 ${Math.round(Math.abs(delta))}%`
+      : "体积基本不变";
+
+  if (outputChanged || codecChanged || qualityChanged) {
+    const changeParts = [];
+    if (outputChanged) changeParts.push("保存位置已更新");
+    if (codecChanged) changeParts.push(`编码已改为 ${currentVideoCodecLabel()}`);
+    if (qualityChanged) changeParts.push(`质量已改为 ${currentVideoQualityLabel()}`);
+
+    videoEls.resultHeadline.textContent = "上次压缩结果。";
+    videoEls.resultSummary.innerHTML = `<strong>${escapeHtml(result.outputName)}</strong> 是上一次输出，${changeText}。${changeParts.join("，")}。`;
+    videoEls.resultPill.textContent = "上次结果";
+  } else {
+    videoEls.resultHeadline.textContent = "压缩完成。";
+    videoEls.resultSummary.innerHTML = `<strong>${escapeHtml(result.outputName)}</strong> 已保存，${changeText}${result.usedFallback ? "，已自动回退到更稳的同编码预设。" : "。"}`;
+    videoEls.resultPill.textContent = "已完成";
+  }
+  videoEls.resultMeta.innerHTML = `
+    <div class="kv-item">
+      <strong>输出文件</strong>
+      <span>${escapeHtml(result.outputPath)}</span>
+    </div>
+    <div class="kv-item">
+      <strong>体积对比</strong>
+      <span>${formatSize(result.originalSize)} → ${formatSize(result.outputSize)}</span>
+    </div>
+    <div class="kv-item">
+      <strong>编码 / 质量</strong>
+      <span>${escapeHtml(result.codecLabel)} · ${escapeHtml(result.qualityLabel)}</span>
+    </div>
+    <div class="kv-item">
+      <strong>系统预设</strong>
+      <span>${escapeHtml(result.presetLabel || "系统默认预设")}</span>
+    </div>
+  `;
+  videoEls.openFileBtn.disabled = false;
+  videoEls.revealFileBtn.disabled = false;
+  videoEls.openFileBtn.textContent = "打开文件";
+  videoEls.revealFileBtn.textContent = REVEAL_ACTION_TEXT;
+  showElement(videoEls.resultCard, true);
+}
+
+function renderVideoBatchResult() {
+  const result = videoState.batch;
+  if (!result) return;
+
+  const { outputChanged, codecChanged, qualityChanged } = getVideoResultChangeState();
+  const successPreview = summarizeList(result.fileNames.map((item) => escapeHtml(item)));
+  const failurePreview = summarizeList(result.failures.map((item) => escapeHtml(item)), 3, "；");
+
+  if (outputChanged || codecChanged || qualityChanged) {
+    const changeParts = [];
+    if (outputChanged) changeParts.push("导出目录已更新");
+    if (codecChanged) changeParts.push(`编码已改为 ${currentVideoCodecLabel()}`);
+    if (qualityChanged) changeParts.push(`质量已改为 ${currentVideoQualityLabel()}`);
+    videoEls.resultHeadline.textContent = "上次批量结果。";
+    videoEls.resultSummary.innerHTML = `<strong>${result.savedCount} 个 MP4</strong> 已写入上一次目录。${changeParts.join("，")}。`;
+    videoEls.resultPill.textContent = "上次结果";
+  } else if (!result.savedCount) {
+    videoEls.resultHeadline.textContent = "无可导出的结果。";
+    videoEls.resultSummary.textContent = "这批视频未能成功压缩。";
+    videoEls.resultPill.textContent = "无结果";
+  } else {
+    videoEls.resultHeadline.textContent = "批量压缩完成。";
+    videoEls.resultSummary.innerHTML = `<strong>${result.savedCount} 个 MP4</strong> 已导出${result.failures.length ? `，另有 ${result.failures.length} 个失败` : ""}。`;
+    videoEls.resultPill.textContent = "已导出";
+  }
+
+  videoEls.resultMeta.innerHTML = `
+    <div class="kv-item">
+      <strong>导出目录</strong>
+      <span>${escapeHtml(result.directoryPath || "尚未选择")}</span>
+    </div>
+    <div class="kv-item">
+      <strong>成功数量</strong>
+      <span>${result.savedCount ? `${result.savedCount} 个${successPreview ? `：${successPreview}` : ""}` : "0 个"}</span>
+    </div>
+    <div class="kv-item">
+      <strong>失败项</strong>
+      <span>${result.failures.length ? failurePreview : "无"}</span>
+    </div>
+    <div class="kv-item">
+      <strong>编码 / 质量</strong>
+      <span>${escapeHtml(result.codecLabel)} · ${escapeHtml(result.qualityLabel)}</span>
+    </div>
+  `;
+  videoEls.openFileBtn.disabled = !result.directoryPath;
+  videoEls.revealFileBtn.disabled = !result.directoryPath;
+  videoEls.openFileBtn.textContent = "打开导出目录";
+  videoEls.revealFileBtn.textContent = REVEAL_ACTION_TEXT;
+  showElement(videoEls.resultCard, true);
+}
+
+function renderVideoResult() {
+  if (videoState.batch) {
+    renderVideoBatchResult();
+  } else {
+    renderVideoSingleResult();
+  }
+}
+
+async function ensureVideoEngine() {
+  if (!isDesktopApp) {
+    setCallout(videoEls.runtime, "error", "需要在 Tauri 桌面应用中运行。");
+    videoState.engineAvailable = false;
+    throw new Error("当前不在桌面应用环境中。");
+  }
+
+  if (videoState.engineChecked && videoState.engineAvailable) {
+    return;
+  }
+
+  try {
+    const status = await invokeCommand("check_video_engine_available");
+    videoState.engineChecked = true;
+    videoState.engineAvailable = true;
+    videoState.engineMessage = status.detail;
+    setCallout(videoEls.runtime, "success", `已启用 ${status.engine}：${status.detail}`);
+  } catch (error) {
+    videoState.engineChecked = true;
+    videoState.engineAvailable = false;
+    videoState.engineMessage = error.message || String(error);
+    setCallout(videoEls.runtime, "warning", `未能启用系统视频引擎。${videoState.engineMessage}`);
+    throw error;
+  }
+}
+
+async function clearVideoBatchProgressListener() {
+  if (!videoState.batchProgressUnlisten) return;
+  try {
+    const unlisten = await videoState.batchProgressUnlisten;
+    if (typeof unlisten === "function") unlisten();
+  } catch {}
+  videoState.batchProgressUnlisten = null;
+}
+
+async function setupVideoBatchProgressListener() {
+  await clearVideoBatchProgressListener();
+  if (!tauriEvent || typeof tauriEvent.listen !== "function") return;
+  videoState.batchProgressUnlisten = tauriEvent.listen("video-batch-progress", (event) => {
+    const payload = event.payload || {};
+    videoState.batchProgress = payload;
+    updateStageList(
+      videoEls.stageList,
+      2,
+      0.45,
+      `正在压缩 ${payload.currentIndex || 0} / ${payload.totalCount || 0}：${payload.currentName || ""}`,
+      `${currentVideoCodecLabel()} · ${currentVideoQualityLabel()}`,
+      "压缩中",
+      { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag, indeterminate: true }
+    );
+  });
+}
+
+async function chooseVideoFiles() {
+  showElement(videoEls.error, false);
+
+  try {
+    await ensureVideoEngine();
+    await clearVideoBatchProgressListener();
+    const files = await invokeCommand("pick_video_files");
+    if (!files.length) return;
+
+    videoState.files = files;
+    videoState.outputPath = "";
+    videoState.result = null;
+    videoState.batch = null;
+    videoState.batchProgress = null;
+    showElement(videoEls.resultCard, false);
+    renderVideoSelection();
+    updateStageList(
+      videoEls.stageList,
+      1,
+      0.15,
+      files.length > 1 ? `已载入 ${files.length} 个视频。` : `已载入 ${files[0].name}。`,
+      "",
+      "待设置",
+      { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+    );
+  } catch (error) {
+    setCallout(videoEls.error, "error", `无法选择视频：${error.message || error}`);
+    showElement(videoEls.error, true);
+  }
+}
+
+async function chooseVideoOutputPath(allowWhileBusy = false) {
+  if (!videoState.files.length || (videoState.busy && !allowWhileBusy)) return;
+
+  try {
+    const batchMode = isVideoBatchMode();
+    const previousOutputPath = videoState.outputPath;
+    const outputPath = batchMode
+      ? await invokeCommand("pick_export_directory", { basePath: getVideoPrimaryFile()?.path || null })
+      : await invokeCommand("pick_video_output_path", { inputPath: getVideoPrimaryFile().path });
+    if (!outputPath) {
+      if (previousOutputPath) {
+        setCallout(videoEls.runtime, "info", "已保留当前位置。");
+        videoState.outputPath = previousOutputPath;
+      } else {
+        setCallout(videoEls.runtime, "info", "已取消。");
+        videoState.outputPath = "";
+      }
+      renderVideoSelection();
+      if (!videoState.outputPath) {
+        updateStageList(
+          videoEls.stageList,
+          1,
+          0.2,
+          batchMode ? "等待导出目录。" : "等待保存位置。",
+          "",
+          "待设置",
+          { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+        );
+      }
+      return;
+    }
+
+    videoState.outputPath = outputPath;
+    renderVideoSelection();
+    if (videoState.result || videoState.batch) {
+      renderVideoResult();
+    }
+    updateStageList(
+      videoEls.stageList,
+      1,
+      1,
+      batchMode ? "导出目录已确认。" : "保存位置已确认。",
+      "",
+      "已就绪",
+      { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+    );
+  } catch (error) {
+    setCallout(videoEls.error, "error", `无法设置保存位置：${error.message || error}`);
+    showElement(videoEls.error, true);
+  }
+}
+
+async function runVideoCompression() {
+  if (!videoState.files.length || videoState.busy) return;
+  showElement(videoEls.error, false);
+
+  try {
+    videoState.busy = true;
+    renderVideoSelection();
+    videoEls.runBtn.disabled = true;
+    videoEls.clearBtn.disabled = true;
+    videoEls.chooseOutputBtn.disabled = true;
+    showElement(videoEls.resultCard, false);
+
+    updateStageList(
+      videoEls.stageList,
+      0,
+      0.75,
+      "正在检查环境。",
+      "",
+      "检查中",
+      { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+    );
+    await ensureVideoEngine();
+
+    updateStageList(
+      videoEls.stageList,
+      1,
+      0.2,
+      isVideoBatchMode() ? "请选择导出目录。" : "请选择保存位置。",
+      "",
+      "等待位置",
+      { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+    );
+    await chooseVideoOutputPath(true);
+
+    if (!videoState.outputPath) {
+      setCallout(videoEls.runtime, "info", "已取消。");
+      if (videoState.result || videoState.batch) renderVideoResult();
+      return;
+    }
+
+    if (isVideoBatchMode()) {
+      videoState.result = null;
+      await setupVideoBatchProgressListener();
+      updateStageList(
+        videoEls.stageList,
+        2,
+        0.25,
+        `准备压缩 ${videoState.files.length} 个视频。`,
+        `${currentVideoCodecLabel()} · ${currentVideoQualityLabel()}`,
+        "压缩中",
+        { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag, indeterminate: true }
+      );
+
+      const result = await invokeCommand("compress_video_batch", {
+        inputPaths: videoState.files.map((item) => item.path),
+        directoryPath: videoState.outputPath,
+        codecMode: videoState.codecMode,
+        qualityMode: videoState.qualityMode
+      });
+
+      videoState.batch = {
+        ...result,
+        resultPath: result.directoryPath,
+        codecMode: videoState.codecMode,
+        qualityMode: videoState.qualityMode
+      };
+      renderVideoResult();
+      updateStageList(
+        videoEls.stageList,
+        3,
+        1,
+        "批量压缩完成。",
+        `${result.savedCount} 个成功${result.failures.length ? `，${result.failures.length} 个失败` : ""}`,
+        "已完成",
+        { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag, completeAll: true }
+      );
+      setCallout(
+        videoEls.runtime,
+        result.savedCount
+          ? "success"
+          : "warning",
+        result.savedCount
+          ? `已导出 ${result.savedCount} 个 MP4。`
+          : "这批视频未能成功压缩。"
+      );
+    } else {
+      const primaryFile = getVideoPrimaryFile();
+      updateStageList(
+        videoEls.stageList,
+        2,
+        0.35,
+        `正在输出 ${currentVideoCodecLabel()} MP4。`,
+        `质量：${currentVideoQualityLabel()}`,
+        "压缩中",
+        { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag, indeterminate: true }
+      );
+
+      const result = await invokeCommand("compress_video", {
+        inputPath: primaryFile.path,
+        outputPath: videoState.outputPath,
+        codecMode: videoState.codecMode,
+        qualityMode: videoState.qualityMode
+      });
+
+      videoState.batch = null;
+      videoState.result = {
+        ...result,
+        resultPath: result.outputPath,
+        codecMode: videoState.codecMode,
+        qualityMode: videoState.qualityMode
+      };
+      renderVideoResult();
+      updateStageList(
+        videoEls.stageList,
+        3,
+        1,
+        "视频压缩完成。",
+        `已输出 ${result.codecLabel} MP4。`,
+        "已完成",
+        { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag, completeAll: true }
+      );
+      setCallout(
+        videoEls.runtime,
+        "success",
+        result.usedFallback
+          ? `已输出 ${result.codecLabel} MP4，并切换为更稳的预设。`
+          : `已输出 ${result.codecLabel} MP4。`
+      );
+    }
+  } catch (error) {
+    setCallout(videoEls.error, "error", `压缩失败：${error.message || error}`);
+    showElement(videoEls.error, true);
+    updateStageList(
+      videoEls.stageList,
+      2,
+      0.35,
+      "压缩未完成。",
+      error.message || String(error),
+      "失败",
+      { progressEl: videoEls.progressFill, messageEl: videoEls.statusMessage, hintEl: videoEls.statusHint, tagEl: videoEls.statusTag }
+    );
+  } finally {
+    await clearVideoBatchProgressListener();
+    videoState.busy = false;
+    renderVideoSelection();
+  }
+}
+
+async function openWithSystem(path, reveal = false, errorElement = videoEls.error) {
+  if (!path) return;
+  try {
+    await invokeCommand(reveal ? "reveal_path" : "open_path", { path });
+  } catch (error) {
+    setCallout(errorElement, "error", `无法打开：${error.message || error}`);
+    showElement(errorElement, true);
+  }
+}
+
+document.querySelectorAll(".tab-btn").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((item) => item.classList.toggle("active", item === button));
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `panel-${button.dataset.tab}`);
+    });
+  });
+});
+
+heicEls.dropZone.addEventListener("click", () => { void chooseHeicFiles(); });
+heicEls.dropZone.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  heicEls.dropZone.classList.add("drag-over");
+});
+heicEls.dropZone.addEventListener("dragleave", () => heicEls.dropZone.classList.remove("drag-over"));
+heicEls.dropZone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  heicEls.dropZone.classList.remove("drag-over");
+  setCallout(heicEls.info, "info", "请点击选择图片，使用系统文件对话框选取 HEIC / HEIF 文件。");
+});
+heicEls.runBtn.addEventListener("click", () => { void runHeicFlow(); });
+heicEls.saveAgainBtn.addEventListener("click", () => { void rerunHeicExport(); });
+heicEls.clearBtn.addEventListener("click", () => resetHeicTask(true));
+heicEls.openFileBtn.addEventListener("click", () => {
+  const path = heicState.single ? heicState.single.savedPath : heicState.batch?.directoryPath;
+  if (path) void openWithSystem(path, false, heicEls.error);
+});
+heicEls.revealFileBtn.addEventListener("click", () => {
+  const path = heicState.single ? heicState.single.savedPath : heicState.batch?.directoryPath;
+  if (path) void openWithSystem(path, true, heicEls.error);
+});
+
+videoEls.dropZone.addEventListener("click", () => { void chooseVideoFiles(); });
+videoEls.chooseOutputBtn.addEventListener("click", () => { void chooseVideoOutputPath(); });
+videoEls.runBtn.addEventListener("click", () => { void runVideoCompression(); });
+videoEls.clearBtn.addEventListener("click", () => resetVideoTask());
+videoEls.openFileBtn.addEventListener("click", () => {
+  const path = videoState.result ? videoState.result.outputPath : videoState.batch?.directoryPath;
+  if (path) void openWithSystem(path);
+});
+videoEls.revealFileBtn.addEventListener("click", () => {
+  const path = videoState.result ? videoState.result.outputPath : videoState.batch?.directoryPath;
+  if (path) void openWithSystem(path, true);
+});
+videoEls.modeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    videoState.codecMode = button.dataset.codec;
+    videoEls.modeButtons.forEach((candidate) => candidate.classList.toggle("active", candidate === button));
+    renderVideoSelection();
+    if (videoState.result || videoState.batch) {
+      renderVideoResult();
+    }
+  });
+});
+videoEls.qualityButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    videoState.qualityMode = button.dataset.quality;
+    videoEls.qualityButtons.forEach((candidate) => candidate.classList.toggle("active", candidate === button));
+    renderVideoSelection();
+    if (videoState.result || videoState.batch) {
+      renderVideoResult();
+    }
+  });
+});
+
+resetHeicTask(true);
+resetVideoTask();
+
+if (isDesktopApp) {
+  void ensureVideoEngine().then(() => {
+    videoEls.runBtn.disabled = !videoState.files.length;
+  }).catch(() => {
+    videoEls.runBtn.disabled = true;
+  });
+} else {
+  setCallout(videoEls.runtime, "error", "当前不在 Tauri 桌面应用环境中。");
+}
+</script>
+</body>
+</html>

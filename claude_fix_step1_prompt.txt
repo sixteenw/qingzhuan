@@ -1,0 +1,13 @@
+Fix only one issue in the current project.
+
+Issue:
+- In the HEIC fallback decoder path, `HeifDecoder` was misspelled as `HeixDecoder`.
+- `w` / `h` are also used without proper declarations.
+
+Do only this:
+1. Fix the HEIC fallback decoder constructor name.
+2. Fix the undeclared width/height variables in that same function.
+3. Do not modify unrelated parts.
+4. After editing, print a very short summary saying exactly what you changed.
+
+Do not redesign anything. Do not work on the FFmpeg issues yet.

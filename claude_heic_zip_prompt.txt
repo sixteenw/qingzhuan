@@ -1,0 +1,20 @@
+Add one focused feature to the current project.
+
+Feature:
+- In the HEIC -> JPG tool, when multiple files are converted successfully, provide a packaged ZIP download for the converted JPG files.
+
+Requirements:
+- Keep single-file behavior unchanged.
+- Keep the existing per-file batch result cards if you want, but add a clear bulk-download action for successful batch conversions.
+- The ZIP should contain the converted JPG files with the expected JPG filenames.
+- If some files fail and some succeed, the ZIP action should still package the successful JPG files only.
+- Do not redesign unrelated UI.
+- Update README.md so batch-download behavior is documented.
+
+Implementation guidance:
+- You may add a small browser-side ZIP dependency if needed.
+- Keep changes targeted to the HEIC batch-download flow.
+
+After editing:
+- Briefly verify the affected code path logically.
+- Summarize which files changed and any limitations.

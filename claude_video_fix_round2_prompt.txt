@@ -1,0 +1,37 @@
+Fix only the current reviewed issues in this project. Do the implementation yourself in the local files.
+
+Project goal:
+- Keep the existing HEIC-to-JPG tool working.
+- Keep the existing video-compression feature, but make it actually runnable.
+- Do not redesign the UI and do not add new features.
+
+Required fixes only:
+
+1. FFmpeg output file bug
+- In `index.html`, the FFmpeg command currently does not include an output filename.
+- The code later reads `compressed.mp4`, so the command must actually produce that file.
+- Make the compression path logically consistent end-to-end.
+
+2. Local server / SharedArrayBuffer guidance bug
+- The current page text tells users to run `python3 -m http.server`, but that does not provide the COOP/COEP headers required by the current FFmpeg.wasm approach.
+- Update the page instructions so they match reality.
+- If you need a small helper script or a tiny local server file inside this project, you may add it.
+- Keep the solution simple and realistic for a local user.
+
+3. Preserve the HEIC fallback fix
+- The `HeifDecoder` path was previously broken and must stay fixed.
+- Do not regress the working HEIC conversion path while changing video-related code.
+
+4. README mismatch
+- Update `README.md` so it matches the actual tool.
+- It should describe both HEIC conversion and video compression.
+- It must clearly explain which parts can be opened directly and which parts require a local server with the correct headers.
+
+Rules:
+- Keep changes targeted.
+- Prefer the smallest complete fix.
+- After editing, briefly verify the affected code paths logically.
+- In your final response, report:
+  1. what files you changed
+  2. what you fixed
+  3. any remaining limitations

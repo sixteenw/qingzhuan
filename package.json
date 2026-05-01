@@ -1,0 +1,19 @@
+{
+  "name": "2026-04-23-claude-heic-jpg-claude-claude-claude-2",
+  "version": "1.0.0",
+  "description": "轻转v1.0 是一款面向 macOS 的本地桌面工具，用于 HEIC 导出与视频压缩。",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.10.1"
+  }
+}
